@@ -1,875 +1,349 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1775717168665969"
-        crossorigin="anonymous"></script>
-    <meta name="google-site-verification" content="vW_zMQxnem1OzZ44isLDWV3aiMbQbezexJG6iTlQNbo" />
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>IEB - Independent Software Studio</title>
-    <meta name="description"
-        content="IEB is an indie open-source software studio. Download IEB-AI, IEB-Chat, IEB-Launcher, IEB-Code, IEB Project Helper, and more.">
-    <meta name="keywords"
-        content="IEB, IEB-AI, IEB-Chat, IEB-Launcher, IEB-Code, IEB Project Helper, IEB-QR, IEB-PDF, IEB-Antivirus, IEB Client, open source, indie">
-    <link rel="icon" type="image/png" sizes="192x192" href="lg1.png">
-    <link rel="icon" type="image/png" sizes="32x32" href="lg1.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="lg1.png">
-    <link rel="apple-touch-icon" sizes="180x180" href="lg1.png">
-    <link rel="shortcut icon" href="lg1.png">
+    <title>IEB Studio — Indie Software</title>
+    <meta name="description" content="IEB Studio — Independent software studio building desktop launchers, utilities, and Android applications.">
+    <link rel="icon" type="image/png" href="lg1.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap"
-        rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
 </head>
-
 <body>
-    <!-- Animated Background Particles -->
-    <canvas id="particles-canvas"></canvas>
-
-    <!-- Navigation -->
-    <nav class="navbar" id="navbar">
-        <div class="nav-container">
-            <a href="#" class="nav-logo">
-                <img src="lg1.png" alt="IEB Logo" class="logo-img">
-                <span class="logo-text">IEB</span>
+    <!-- Top Navigation -->
+    <header class="navbar">
+        <div class="container navbar-inner">
+            <a href="#home" class="brand" id="nav-home">
+                <img src="lg1.png" alt="IEB Studio logo" class="brand-logo">
+                <span class="brand-name">IEB Studio</span>
             </a>
-            <ul class="nav-links" id="nav-links">
-                <li><a href="#hero" class="nav-link active">Home</a></li>
-                <li><a href="#products" class="nav-link">Products</a></li>
-                <li><a href="#minecraft" class="nav-link">Minecraft</a></li>
-                <li><a href="#about" class="nav-link">About</a></li>
-                <li><a href="#contact" class="nav-link">Contact</a></li>
-            </ul>
-            <button class="mobile-toggle" id="mobile-toggle" aria-label="Menu">
-                <span></span>
-                <span></span>
-                <span></span>
-            </button>
-        </div>
-    </nav>
 
+            <nav class="nav-links" aria-label="Primary">
+                <a href="#home" class="nav-link active" data-view-link="home">Home</a>
+                <a href="#explore" class="nav-link" data-view-link="explore">Explore Apps</a>
+                <a href="#support" class="nav-link" data-view-link="support">Support Us</a>
+            </nav>
 
-
-    <!-- Hero Section -->
-    <section class="hero" id="hero">
-        <div class="hero-content">
-            <div class="hero-badge">
-                <span class="badge-dot"></span>
-                Open Source &middot; Indie Studio
-            </div>
-            <h1 class="hero-title">
-                Software Built with
-                <br><span class="gradient-text">Passion</span>, Not Budgets
-            </h1>
-            <p class="hero-subtitle">
-                We're two developers who love building things. From AI tools to Minecraft mods,
-                everything we make is free, open-source, and crafted with care.
-            </p>
-            <div class="hero-buttons">
-                <a href="#products" class="btn btn-primary">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
-                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                        <polyline points="7 10 12 15 17 10" />
-                        <line x1="12" y1="15" x2="12" y2="3" />
-                    </svg>
-                    Explore Our Work
-                </a>
-                <a href="https://github.com/iebgames" target="_blank" class="btn btn-secondary">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
-                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path
-                            d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22" />
-                    </svg>
-                    View on GitHub
-                </a>
-            </div>
-            <div class="hero-trust">
-                <div class="trust-badges">
-                    <span class="indie-badge">🛠️ Indie</span>
-                    <span class="indie-badge">🌍 Open Source</span>
-                    <span class="indie-badge">💻 2 Devs</span>
-                </div>
+            <div class="nav-actions" id="nav-auth-area">
+                <button class="btn btn-outline btn-sm" id="open-auth-btn">Sign In</button>
             </div>
         </div>
-        <div class="hero-visual">
-            <div class="hero-logo-container">
-                <div class="hero-glow"></div>
-                <img src="lg1.png" alt="IEB" class="hero-logo-img">
-                <div class="orbit orbit-1">
-                    <div class="orbit-dot"></div>
-                </div>
-                <div class="orbit orbit-2">
-                    <div class="orbit-dot"></div>
-                </div>
-                <div class="orbit orbit-3">
-                    <div class="orbit-dot"></div>
+    </header>
+
+    <!-- VIEW 1: HOME (IEB Studio Showcase) -->
+    <main id="view-home" class="page-view active">
+        <section class="studio-hero">
+            <div class="container">
+                <div class="hero-bento">
+                    <div class="studio-banner">
+                        <div class="kicker-row">
+                            <span class="kicker-squares" aria-hidden="true">
+                                <i class="sq-yellow"></i>
+                                <i class="sq-red"></i>
+                                <i class="sq-blue"></i>
+                                <i class="sq-white"></i>
+                            </span>
+                            <span class="mono-label">INDIE SOFTWARE STUDIO</span>
+                        </div>
+
+                        <h1 class="studio-title">Independent software, built clean.</h1>
+                        <p class="studio-lead">
+                            <strong>IEB Studio</strong> is an indie software company crafting desktop launchers, developer utilities, and Android applications — shipped directly with zero bloat.
+                        </p>
+
+                        <div class="studio-cta-row">
+                            <button class="btn btn-white btn-md" id="go-explore-btn">
+                                Explore Apps
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                            </button>
+                            <a href="https://github.com/iebgames" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-md">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+                                GitHub
+                            </a>
+                            <a href="https://www.instagram.com/ieb_software/" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-md">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+                                Instagram
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="studio-mark-panel" aria-hidden="true">
+                        <div class="mark-frame">
+                            <img src="lg1.png" alt="IEB Studio Emblem" class="mark-emblem">
+                        </div>
+                        <div class="mark-caption">
+                            <span class="mono">IEB STUDIO</span>
+                            <span class="mark-palette">
+                                <span class="c-yellow"></span>
+                                <span class="c-red"></span>
+                                <span class="c-blue"></span>
+                                <span class="c-white"></span>
+                            </span>
+                        </div>
+                    </div>
                 </div>
             </div>
-        </div>
-    </section>
+        </section>
 
-    <!-- Products Section -->
-    <section class="products" id="products">
-        <div class="section-container">
-            <div class="section-header">
-                <span class="section-tag">Our Products</span>
-                <h2 class="section-title">Tools We <span class="gradient-text">Build & Ship</span></h2>
-                <p class="section-subtitle">Free, open-source software for everyone. Click to visit each project's page.
-                </p>
+        <!-- Studio Pillars -->
+        <section class="section section-bordered">
+            <div class="container">
+                <div class="section-head-compact">
+                    <div class="kicker-row">
+                        <span class="kicker-squares" aria-hidden="true"><i class="sq-blue"></i></span>
+                        <span class="mono-label">WHAT WE BUILD</span>
+                    </div>
+                    <h2 class="section-title">Designed for speed and simplicity</h2>
+                </div>
+
+                <div class="pillars-grid">
+                    <div class="pillar-card pillar-blue">
+                        <div class="pillar-top">
+                            <span class="pillar-index mono">01</span>
+                            <span class="pillar-dot"></span>
+                        </div>
+                        <h3>Desktop &amp; Mobile</h3>
+                        <p>Applications built for Windows PC and Android, distributed cleanly through IEB Store and direct releases.</p>
+                    </div>
+                    <div class="pillar-card pillar-yellow">
+                        <div class="pillar-top">
+                            <span class="pillar-index mono">02</span>
+                            <span class="pillar-dot"></span>
+                        </div>
+                        <h3>Unified Ecosystem</h3>
+                        <p>One IEB Store account works across desktop, mobile, and the web to rate apps, post reviews, and stay updated.</p>
+                    </div>
+                    <div class="pillar-card pillar-red">
+                        <div class="pillar-top">
+                            <span class="pillar-index mono">03</span>
+                            <span class="pillar-dot"></span>
+                        </div>
+                        <h3>Open &amp; Independent</h3>
+                        <p>Built by an indie studio with public repositories on GitHub and direct support from our community.</p>
+                    </div>
+                </div>
             </div>
-            <div class="products-grid">
-                <!-- IEB-AI -->
-                <div class="product-card" data-product="ai">
-                    <div class="card-glow"></div>
-                    <div class="product-icon">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M12 2a4 4 0 0 1 4 4c0 1.95-1.4 3.58-3.25 3.93" />
-                            <path d="M8.24 4.47A4 4 0 0 1 12 2" />
-                            <circle cx="12" cy="12" r="3" />
-                            <path d="M12 16v6" />
-                            <path d="M8 22h8" />
-                            <path d="m17 8 2-2" />
-                            <path d="m5 8-2-2" />
-                            <path d="m17 16 2 2" />
-                            <path d="m5 16-2 2" />
-                        </svg>
+        </section>
+
+        <!-- Latest Releases Preview (Live from Supabase) -->
+        <section class="section section-bordered">
+            <div class="container">
+                <div class="section-head-row">
+                    <div>
+                        <div class="kicker-row">
+                            <span class="kicker-squares" aria-hidden="true"><i class="sq-red"></i></span>
+                            <span class="mono-label">RELEASES</span>
+                        </div>
+                        <h2 class="section-title">Latest from IEB Studio</h2>
                     </div>
-                    <h3 class="product-name">IEB-AI</h3>
-                    <p class="product-desc">AI-powered assistant. Smart answers, text generation, and analysis at your
-                        fingertips.</p>
-                    <div class="product-tags">
-                        <span class="tag">AI</span>
-                        <span class="tag">Assistant</span>
-                    </div>
-                    <div class="product-actions">
-                        <a href="ieb-ai.html" class="product-btn btn-secondary">Read More</a>
-                        <a href="https://iebgames.github.io/IEB-AI/" target="_blank" rel="noopener" class="product-btn btn-primary">
-                            Download
-                        </a>
-                    </div>
+                    <button class="btn btn-outline btn-sm" id="home-view-all-apps">
+                        View All in Explore Apps
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                    </button>
                 </div>
 
-                <!-- IEB-Chat -->
-                <div class="product-card" data-product="chat">
-                    <div class="card-glow"></div>
-                    <div class="product-icon">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-                            <line x1="9" y1="10" x2="9" y2="10" />
-                            <line x1="12" y1="10" x2="12" y2="10" />
-                            <line x1="15" y1="10" x2="15" y2="10" />
-                        </svg>
-                    </div>
-                    <h3 class="product-name">IEB-Chat</h3>
-                    <p class="product-desc">Instant messaging platform. Secure, fast, and modern communication
-                        experience.</p>
-                    <div class="product-tags">
-                        <span class="tag">Messaging</span>
-                        <span class="tag">Chat</span>
-                    </div>
-                    <div class="product-actions">
-                        <a href="ieb-chat.html" class="product-btn btn-secondary">Read More</a>
-                        <a href="https://iebgames.github.io/IEB-Chat/" target="_blank" rel="noopener" class="product-btn btn-primary">
-                            Download
-                        </a>
+                <div class="apps-grid" id="home-featured-grid">
+                    <div class="loading-state">
+                        <div class="spinner"></div>
+                        <p>Loading latest releases...</p>
                     </div>
                 </div>
+            </div>
+        </section>
 
-                <!-- IEB-Launcher -->
-                <div class="product-card" data-product="launcher">
-                    <div class="card-glow"></div>
-                    <div class="product-icon">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
-                            <polyline points="10 17 15 12 10 7" />
-                            <line x1="15" y1="12" x2="3" y2="12" />
-                        </svg>
+        <!-- Support Us & Links Section -->
+        <section class="section section-bordered" id="support">
+            <div class="container support-grid">
+                <div class="support-copy">
+                    <div class="kicker-row">
+                        <span class="kicker-squares" aria-hidden="true"><i class="sq-yellow"></i></span>
+                        <span class="mono-label">COMMUNITY &amp; LINKS</span>
                     </div>
-                    <h3 class="product-name">IEB-Launcher</h3>
-                    <p class="product-desc">App launcher hub. Quick access to all IEB products from one unified
-                        dashboard.</p>
-                    <div class="product-tags">
-                        <span class="tag">Launcher</span>
-                        <span class="tag">Hub</span>
-                    </div>
-                    <a href="https://iebgames.github.io/IEB-Launcher/" target="_blank" rel="noopener"
-                        class="product-btn">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                            <polyline points="7 10 12 15 17 10" />
-                            <line x1="12" y1="15" x2="12" y2="3" />
-                        </svg>
-                        Download
-                    </a>
-                </div>
-
-                <!-- IEB-MC-Launcher -->
-                <div class="product-card" data-product="mc">
-                    <div class="card-glow"></div>
-                    <div class="product-icon">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                            <rect x="2" y="2" width="20" height="20" rx="2" />
-                            <rect x="6" y="6" width="4" height="4" />
-                            <rect x="14" y="6" width="4" height="4" />
-                            <rect x="6" y="14" width="4" height="4" />
-                            <rect x="14" y="14" width="4" height="4" />
-                        </svg>
-                    </div>
-                    <h3 class="product-name">IEB-MC-Launcher</h3>
-                    <p class="product-desc">Custom Minecraft launcher. Optimized performance and easy mod management.
+                    <h2 class="section-title">Support Us</h2>
+                    <p class="support-desc">
+                        IEB Studio is an independent software studio. If you enjoy our tools and launchers, you can support our work or follow our releases below.
                     </p>
-                    <div class="product-tags">
-                        <span class="tag">Minecraft</span>
-                        <span class="tag">Gaming</span>
-                    </div>
-                    <a href="https://iebgames.github.io/IEB-Mc-Launcher/" target="_blank" rel="noopener"
-                        class="product-btn">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                            <polyline points="7 10 12 15 17 10" />
-                            <line x1="12" y1="15" x2="12" y2="3" />
-                        </svg>
-                        Download
+                </div>
+
+                <div class="support-actions">
+                    <a href="https://buymeacoffee.com/iklim" target="_blank" rel="noopener noreferrer" class="link-card link-card-yellow">
+                        <div class="link-card-icon">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+                        </div>
+                        <div class="link-card-body">
+                            <span class="link-card-title">Buy Me a Coffee</span>
+                            <span class="link-card-url">buymeacoffee.com/iklim</span>
+                        </div>
+                        <svg class="link-card-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
                     </a>
-                </div>
 
-                <!-- IEB-Code -->
-                <div class="product-card" data-product="code">
-                    <div class="card-glow"></div>
-                    <div class="product-icon">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                            <polyline points="16 18 22 12 16 6" />
-                            <polyline points="8 6 2 12 8 18" />
-                            <line x1="14" y1="4" x2="10" y2="20" />
-                        </svg>
-                    </div>
-                    <h3 class="product-name">IEB-Code</h3>
-                    <p class="product-desc">Code editor with smart autocomplete, syntax highlighting, and integrated
-                        terminal.</p>
-                    <div class="product-tags">
-                        <span class="tag">Developer</span>
-                        <span class="tag">IDE</span>
-                    </div>
-                    <a href="https://iebgames.github.io/IEB-Code/" target="_blank" rel="noopener" class="product-btn">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                            <polyline points="7 10 12 15 17 10" />
-                            <line x1="12" y1="15" x2="12" y2="3" />
-                        </svg>
-                        Download
+                    <a href="https://github.com/iebgames" target="_blank" rel="noopener noreferrer" class="link-card link-card-white">
+                        <div class="link-card-icon">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+                        </div>
+                        <div class="link-card-body">
+                            <span class="link-card-title">GitHub</span>
+                            <span class="link-card-url">github.com/iebgames</span>
+                        </div>
+                        <svg class="link-card-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
                     </a>
-                </div>
 
-                <!-- IEB Project Helper -->
-                <div class="product-card" data-product="helper">
-                    <div class="card-glow"></div>
-                    <div class="product-icon">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M12 3l1.5 4.5L18 9l-4.5 1.5L12 15l-1.5-4.5L6 9l4.5-1.5L12 3z" />
-                            <path d="M5 19h14" />
-                            <path d="M8 19v-2a4 4 0 0 1 8 0v2" />
-                            <path d="M9 14h6" />
-                        </svg>
-                    </div>
-                    <h3 class="product-name">IEB Project Helper</h3>
-                    <p class="product-desc">AI-powered project companion. Setup guides, codebase fixer, and vibe coding
-                        in one desktop app.</p>
-                    <div class="product-tags">
-                        <span class="tag">AI</span>
-                        <span class="tag">Developer</span>
-                    </div>
-                    <div class="product-actions">
-                        <a href="ieb-project-helper.html" class="product-btn btn-secondary">Read More</a>
-                        <a href="https://iebgames.github.io/ieb-project-helper/" target="_blank" rel="noopener" class="product-btn btn-primary">
-                            Open
-                        </a>
-                    </div>
-                </div>
-
-                <!-- IEB-QR -->
-                <div class="product-card" data-product="qr">
-                    <div class="card-glow"></div>
-                    <div class="product-icon">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                            <rect x="2" y="2" width="8" height="8" rx="1" />
-                            <rect x="14" y="2" width="8" height="8" rx="1" />
-                            <rect x="2" y="14" width="8" height="8" rx="1" />
-                            <rect x="14" y="14" width="4" height="4" rx="1" />
-                            <line x1="22" y1="14" x2="22" y2="14" />
-                            <line x1="22" y1="18" x2="22" y2="22" />
-                            <line x1="18" y1="22" x2="22" y2="22" />
-                        </svg>
-                    </div>
-                    <h3 class="product-name">IEB-QR</h3>
-                    <p class="product-desc">QR code generator & scanner. Fast scanning and custom QR code design tool.
-                    </p>
-                    <div class="product-tags">
-                        <span class="tag">QR Code</span>
-                        <span class="tag">Utility</span>
-                    </div>
-                    <a href="https://iebgames.github.io/IEB-QR/" target="_blank" rel="noopener" class="product-btn">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                            <polyline points="7 10 12 15 17 10" />
-                            <line x1="12" y1="15" x2="12" y2="3" />
-                        </svg>
-                        Download
-                    </a>
-                </div>
-
-                <!-- IEB-PDF -->
-                <div class="product-card" data-product="pdf">
-                    <div class="card-glow"></div>
-                    <div class="product-icon">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                            <polyline points="14 2 14 8 20 8" />
-                            <line x1="16" y1="13" x2="8" y2="13" />
-                            <line x1="16" y1="17" x2="8" y2="17" />
-                            <polyline points="10 9 9 9 8 9" />
-                        </svg>
-                    </div>
-                    <h3 class="product-name">IEB-PDF</h3>
-                    <p class="product-desc">PDF editor & viewer. Create, edit, merge, and convert documents easily.</p>
-                    <div class="product-tags">
-                        <span class="tag">PDF</span>
-                        <span class="tag">Documents</span>
-                    </div>
-                    <a href="https://iebgames.github.io/IEB-PDF/" target="_blank" rel="noopener" class="product-btn">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                            <polyline points="7 10 12 15 17 10" />
-                            <line x1="12" y1="15" x2="12" y2="3" />
-                        </svg>
-                        Download
-                    </a>
-                </div>
-
-                <!-- IEB-Antivirus -->
-                <div class="product-card" data-product="antivirus">
-                    <div class="card-glow"></div>
-                    <div class="product-icon">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                            <polyline points="9 12 11 14 15 10" />
-                        </svg>
-                    </div>
-                    <h3 class="product-name">IEB-Antivirus</h3>
-                    <p class="product-desc">Lightweight virus protection. Real-time scanning to keep your device safe.
-                    </p>
-                    <div class="product-tags">
-                        <span class="tag">Security</span>
-                        <span class="tag">Protection</span>
-                    </div>
-                    <a href="https://iebgames.github.io/IEB-Antivirus/" target="_blank" rel="noopener"
-                        class="product-btn">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                            <polyline points="7 10 12 15 17 10" />
-                            <line x1="12" y1="15" x2="12" y2="3" />
-                        </svg>
-                        Download
-                    </a>
-                </div>
-
-                <!-- IEB GD Menu -->
-                <div class="product-card" data-product="gd">
-                    <div class="card-glow"></div>
-                    <div class="product-icon">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                            <rect x="2" y="6" width="20" height="12" rx="2" />
-                            <path d="M6 12h4" />
-                            <path d="M8 10v4" />
-                            <circle cx="15" cy="11" r="1" />
-                            <circle cx="18" cy="13" r="1" />
-                        </svg>
-                    </div>
-                    <h3 class="product-name">IEB GD Menu</h3>
-                    <p class="product-desc">Geometry Dash Mod Menu. Unlock all icons, practice music hack, speedhack, and more.
-                    </p>
-                    <div class="product-tags">
-                        <span class="tag">Geometry Dash</span>
-                        <span class="tag">Mod Menu</span>
-                    </div>
-                    <a href="https://iebgames.github.io/IEB-Gd-Menu/" target="_blank" rel="noopener"
-                        class="product-btn">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                            <polyline points="7 10 12 15 17 10" />
-                            <line x1="12" y1="15" x2="12" y2="3" />
-                        </svg>
-                        Download
+                    <a href="https://www.instagram.com/ieb_software/" target="_blank" rel="noopener noreferrer" class="link-card link-card-red">
+                        <div class="link-card-icon">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+                        </div>
+                        <div class="link-card-body">
+                            <span class="link-card-title">Instagram</span>
+                            <span class="link-card-url">@ieb_software</span>
+                        </div>
+                        <svg class="link-card-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
                     </a>
                 </div>
             </div>
-        </div>
-    </section>
+        </section>
+    </main>
 
-    <!-- Ad Slot 1 - After Products -->
-    <div class="ad-container ad-slot" id="ad-slot-1">
-        <span class="ad-label">ADVERTISEMENT</span>
-        <div class="ad-wrapper">
-            <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-1775717168665969" data-ad-slot="auto"
-                data-ad-format="auto" data-full-width-responsive="true"></ins>
-        </div>
-    </div>
-
-    <!-- Minecraft Projects Section -->
-    <section class="minecraft" id="minecraft">
-        <div class="section-container">
-            <div class="section-header">
-                <span class="section-tag mc-tag">⛏️ Minecraft</span>
-                <h2 class="section-title">Our <span class="gradient-text-green">Minecraft Projects</span></h2>
-                <p class="section-subtitle">We're passionate Minecraft players too. Check out our mods & tools for the
-                    game.</p>
-            </div>
-            <div class="mc-grid">
-                <!-- IEB Client -->
-                <div class="mc-card">
-                    <div class="mc-card-glow"></div>
-                    <div class="mc-card-header">
-                        <div class="mc-icon">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24"
-                                fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
-                                stroke-linejoin="round">
-                                <path
-                                    d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
-                                <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
-                                <line x1="12" y1="22.08" x2="12" y2="12" />
-                            </svg>
-                        </div>
-                        <div class="mc-badge">Mod</div>
-                    </div>
-                    <h3 class="mc-name">IEB Client</h3>
-                    <p class="mc-desc">Our custom Minecraft client mod. Enhanced gameplay features, performance
-                        optimizations, and quality-of-life improvements for your Minecraft experience.</p>
-                    <div class="mc-features">
-                        <div class="mc-feature-item">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
-                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                                stroke-linejoin="round">
-                                <polyline points="20 6 9 17 4 12" />
-                            </svg>
-                            Performance Boost
-                        </div>
-                        <div class="mc-feature-item">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
-                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                                stroke-linejoin="round">
-                                <polyline points="20 6 9 17 4 12" />
-                            </svg>
-                            Custom HUD
-                        </div>
-                        <div class="mc-feature-item">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
-                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                                stroke-linejoin="round">
-                                <polyline points="20 6 9 17 4 12" />
-                            </svg>
-                            QoL Features
-                        </div>
-                        <div class="mc-feature-item">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
-                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                                stroke-linejoin="round">
-                                <polyline points="20 6 9 17 4 12" />
-                            </svg>
-                            Open Source
-                        </div>
-                    </div>
-                    <div class="product-actions">
-                        <a href="ieb-client.html" class="mc-btn btn-secondary">Read More</a>
-                        <a href="https://iebgames.github.io/IEB-Client/" target="_blank" rel="noopener" class="mc-btn">
-                            Download IEB Client
-                        </a>
-                    </div>
-                </div>
-
-                <!-- IEB MC Launcher -->
-                <div class="mc-card">
-                    <div class="mc-card-glow"></div>
-                    <div class="mc-card-header">
-                        <div class="mc-icon">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24"
-                                fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
-                                stroke-linejoin="round">
-                                <rect x="2" y="2" width="20" height="20" rx="2" />
-                                <rect x="6" y="6" width="4" height="4" />
-                                <rect x="14" y="6" width="4" height="4" />
-                                <rect x="6" y="14" width="4" height="4" />
-                                <rect x="14" y="14" width="4" height="4" />
-                            </svg>
-                        </div>
-                        <div class="mc-badge">Launcher</div>
-                    </div>
-                    <h3 class="mc-name">IEB MC Launcher</h3>
-                    <p class="mc-desc">Custom Minecraft launcher built for speed. Easily manage game versions, install
-                        mods, and launch your game without the bloat.</p>
-                    <div class="mc-features">
-                        <div class="mc-feature-item">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
-                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                                stroke-linejoin="round">
-                                <polyline points="20 6 9 17 4 12" />
-                            </svg>
-                            Fast Launch
-                        </div>
-                        <div class="mc-feature-item">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
-                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                                stroke-linejoin="round">
-                                <polyline points="20 6 9 17 4 12" />
-                            </svg>
-                            Mod Manager
-                        </div>
-                        <div class="mc-feature-item">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
-                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                                stroke-linejoin="round">
-                                <polyline points="20 6 9 17 4 12" />
-                            </svg>
-                            Multi-Version
-                        </div>
-                        <div class="mc-feature-item">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
-                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                                stroke-linejoin="round">
-                                <polyline points="20 6 9 17 4 12" />
-                            </svg>
-                            Lightweight
-                        </div>
-                    </div>
-                    <a href="https://iebgames.github.io/IEB-Mc-Launcher/" target="_blank" rel="noopener" class="mc-btn">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                            <polyline points="7 10 12 15 17 10" />
-                            <line x1="12" y1="15" x2="12" y2="3" />
-                        </svg>
-                        Download Launcher
-                    </a>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Ad Slot 2 - After Minecraft -->
-    <div class="ad-container ad-slot" id="ad-slot-2">
-        <span class="ad-label">ADVERTISEMENT</span>
-        <div class="ad-wrapper">
-            <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-1775717168665969" data-ad-slot="auto"
-                data-ad-format="auto" data-full-width-responsive="true"></ins>
-        </div>
-    </div>
-
-    <!-- About Section -->
-    <section class="about" id="about">
-        <div class="section-container">
-            <div class="about-grid">
-                <div class="about-content">
-                    <span class="section-tag">About Us</span>
-                    <h2 class="section-title">Just Two <span class="gradient-text">Devs</span> Who Love Building Things
-                    </h2>
-                    <p class="about-text">
-                        IEB is an indie software studio run by two open-source developers.
-                        We're not a big company — just two people passionate about creating useful
-                        tools and sharing them with the world for free.
-                    </p>
-                    <p class="about-text">
-                        Everything we build is open-source. From AI assistants to Minecraft mods,
-                        we believe great software should be accessible to everyone.
-                    </p>
-                    <div class="about-features">
-                        <div class="about-feature">
-                            <div class="feature-icon">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
-                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                                    stroke-linejoin="round">
-                                    <path d="M12 2L2 7l10 5 10-5-10-5z" />
-                                    <path d="M2 17l10 5 10-5" />
-                                    <path d="M2 12l10 5 10-5" />
-                                </svg>
+    <!-- VIEW 2: EXPLORE APPS (IEB Store Banner + App Catalog) -->
+    <main id="view-explore" class="page-view">
+        <section class="explore-page">
+            <div class="container">
+                <!-- IEB Store Download Banner inside Explore Apps -->
+                <div class="store-showcase explore-store-banner" id="store">
+                    <div class="store-showcase-left">
+                        <div class="store-brand-row">
+                            <div class="store-logo-box">
+                                <img src="storelogo.png" alt="IEB Store Logo" class="store-showcase-logo">
                             </div>
                             <div>
-                                <h4>100% Open Source</h4>
-                                <p>All our code is public on GitHub</p>
+                                <div class="mono-label">OFFICIAL CLIENT &amp; HUB</div>
+                                <h2 class="store-showcase-name">IEB Store</h2>
                             </div>
                         </div>
-                        <div class="about-feature">
-                            <div class="feature-icon">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
-                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                                    stroke-linejoin="round">
-                                    <path
-                                        d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
-                                </svg>
-                            </div>
-                            <div>
-                                <h4>Built with Passion</h4>
-                                <p>We code because we love it</p>
-                            </div>
-                        </div>
-                        <div class="about-feature">
-                            <div class="feature-icon">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
-                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                                    stroke-linejoin="round">
-                                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-                                    <circle cx="9" cy="7" r="4" />
-                                    <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
-                                    <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-                                </svg>
-                            </div>
-                            <div>
-                                <h4>Community Driven</h4>
-                                <p>Feedback shapes our roadmap</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="about-visual">
-                    <div class="about-card-stack">
-                        <div class="floating-card card-1">
-                            <span class="card-emoji">🤖</span>
-                            <span>IEB-AI</span>
-                        </div>
-                        <div class="floating-card card-2">
-                            <span class="card-emoji">💬</span>
-                            <span>IEB-Chat</span>
-                        </div>
-                        <div class="floating-card card-3">
-                            <span class="card-emoji">⚔️</span>
-                            <span>IEB Client</span>
-                        </div>
-                        <div class="floating-card card-4">
-                            <span class="card-emoji">💻</span>
-                            <span>IEB-Code</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
 
-    <!-- Stats Section -->
-    <section class="stats" id="stats">
-        <div class="section-container">
-            <div class="stats-grid">
-                <div class="stat-card">
-                    <div class="stat-number" data-target="2">0</div>
-                    <div class="stat-label">Developers</div>
-                    <div class="stat-desc">Open-source contributors</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-number" data-target="9">0</div>
-                    <div class="stat-label">Projects</div>
-                    <div class="stat-desc">Apps, mods & tools</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-number" data-target="100">0</div>
-                    <div class="stat-label">% Free</div>
-                    <div class="stat-desc">Everything is free forever</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-number" data-target="100">0</div>
-                    <div class="stat-label">% Open Source</div>
-                    <div class="stat-desc">All code is public</div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Ad Slot 3 - After Stats -->
-    <div class="ad-container ad-slot" id="ad-slot-3">
-        <span class="ad-label">ADVERTISEMENT</span>
-        <div class="ad-wrapper">
-            <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-1775717168665969" data-ad-slot="auto"
-                data-ad-format="auto" data-full-width-responsive="true"></ins>
-        </div>
-    </div>
-
-    <!-- CTA Section -->
-    <section class="cta-section">
-        <div class="section-container">
-            <div class="cta-card">
-                <div class="cta-glow"></div>
-                <h2 class="cta-title">Join the Journey</h2>
-                <p class="cta-text">We're just getting started. Star us on GitHub, try our tools, or contribute — every
-                    bit helps.</p>
-                <div class="cta-buttons">
-                    <a href="#products" class="btn btn-primary btn-lg">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                            <polyline points="7 10 12 15 17 10" />
-                            <line x1="12" y1="15" x2="12" y2="3" />
-                        </svg>
-                        Browse Products
-                    </a>
-                    <a href="https://github.com/iebgames" target="_blank" class="btn btn-secondary btn-lg">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path
-                                d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22" />
-                        </svg>
-                        Star on GitHub
-                    </a>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Contact Section -->
-    <section class="contact" id="contact">
-        <div class="section-container">
-            <div class="section-header">
-                <span class="section-tag">Contact</span>
-                <h2 class="section-title">Get In <span class="gradient-text">Touch</span></h2>
-                <p class="section-subtitle">Have questions, ideas, or want to contribute? Reach out to us.</p>
-            </div>
-            <div class="contact-grid">
-                <div class="contact-card">
-                    <div class="contact-icon">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
-                            <polyline points="22,6 12,13 2,6" />
-                        </svg>
+                        <h3 class="store-headline">Wanna access everything in one place?</h3>
+                        <p class="store-desc">
+                            Download <strong>IEB Store</strong> to browse, install, update, and review all IEB Studio applications on Desktop and Android from one unified client.
+                        </p>
                     </div>
-                    <h3>Email</h3>
-                    <p>iebgamesstudio@gmail.com</p>
-                </div>
-                <div class="contact-card">
-                    <div class="contact-icon">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                            <path
-                                d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22" />
-                        </svg>
+
+                    <div class="store-showcase-right">
+                        <div class="platform-switch" role="tablist" aria-label="Select platform for IEB Store">
+                            <button class="platform-tab active" data-store-platform="pc" role="tab" aria-selected="true">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                                Desktop (Windows)
+                            </button>
+                            <button class="platform-tab" data-store-platform="mobile" role="tab" aria-selected="false">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+                                Mobile (Android APK)
+                            </button>
+                        </div>
+
+                        <div class="store-download-meta">
+                            <span class="mono" id="store-file-label">IEB_Store_Setup.exe</span>
+                            <span class="meta-badge">v1.0.0</span>
+                        </div>
+
+                        <a href="https://github.com/iebgames/iebstore/releases/download/1.0.0/IEB_Store_Setup.exe" class="btn btn-blue btn-lg store-dl-btn" id="download-store-btn" target="_blank" rel="noopener noreferrer">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                            <span id="download-store-label">Download IEB Store (PC)</span>
+                        </a>
                     </div>
-                    <h3>GitHub</h3>
-                    <p>github.com/iebgames</p>
                 </div>
-                <div class="contact-card">
-                    <div class="contact-icon">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="12" cy="12" r="10" />
-                            <line x1="2" y1="12" x2="22" y2="12" />
-                            <path
-                                d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
-                        </svg>
+
+                <!-- App Catalog -->
+                <div class="explore-header">
+                    <div>
+                        <div class="kicker-row">
+                            <span class="kicker-squares" aria-hidden="true"><i class="sq-blue"></i></span>
+                            <span class="mono-label">IEB STORE CATALOG</span>
+                        </div>
+                        <h1 class="section-title">Explore Apps</h1>
                     </div>
-                    <h3>Location</h3>
-                    <p>The Internet 🌐</p>
+
+                    <div class="explore-controls">
+                        <div class="search-box">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                            <input type="text" id="app-search" placeholder="Search apps..." autocomplete="off">
+                        </div>
+
+                        <div class="filter-pills" id="platform-filters">
+                            <button class="filter-pill active" data-filter="all">All</button>
+                            <button class="filter-pill" data-filter="pc">PC</button>
+                            <button class="filter-pill" data-filter="mobile">Mobile</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="apps-grid" id="apps-grid">
+                    <div class="loading-state">
+                        <div class="spinner"></div>
+                        <p>Loading applications from IEB Store...</p>
+                    </div>
                 </div>
             </div>
-        </div>
-    </section>
+        </section>
+    </main>
+
+    <!-- VIEW 3: FULL-SCREEN APP DETAIL PAGE -->
+    <main id="view-detail" class="page-view">
+        <section class="detail-page-wrap">
+            <div class="container" id="app-detail-content"></div>
+        </section>
+    </main>
 
     <!-- Footer -->
     <footer class="footer">
-        <div class="section-container">
-            <div class="footer-content">
-                <div class="footer-brand">
-                    <div class="footer-logo">
-                        <img src="lg1.png" alt="IEB Logo" class="footer-logo-img">
-                        <span class="logo-text">IEB</span>
-                    </div>
-                    <p class="footer-desc">An indie open-source studio. Two devs, many projects, zero paywalls.</p>
-                </div>
-                <div class="footer-links">
-                    <h4>Products</h4>
-                    <ul>
-                        <li><a href="ieb-ai.html">IEB-AI</a></li>
-                        <li><a href="ieb-chat.html">IEB-Chat</a></li>
-                        <li><a href="https://iebgames.github.io/IEB-Launcher/" target="_blank">IEB-Launcher</a></li>
-                        <li><a href="https://iebgames.github.io/IEB-Code/" target="_blank">IEB-Code</a></li>
-                        <li><a href="ieb-project-helper.html">IEB Project Helper</a></li>
-                    </ul>
-                </div>
-                <div class="footer-links">
-                    <h4>Tools</h4>
-                    <ul>
-                        <li><a href="https://iebgames.github.io/IEB-QR/" target="_blank">IEB-QR</a></li>
-                        <li><a href="https://iebgames.github.io/IEB-PDF/" target="_blank">IEB-PDF</a></li>
-                        <li><a href="https://iebgames.github.io/IEB-Antivirus/" target="_blank">IEB-Antivirus</a></li>
-                    </ul>
-                </div>
-                <div class="footer-links">
-                    <h4>Minecraft</h4>
-                    <ul>
-                        <li><a href="ieb-client.html">IEB Client</a></li>
-                        <li><a href="https://iebgames.github.io/IEB-Mc-Launcher/" target="_blank">IEB MC Launcher</a>
-                        </li>
-                    </ul>
-                </div>
-                <div class="footer-links">
-                    <h4>Legal</h4>
-                    <ul>
-                        <li><a href="privacy.html">Privacy Policy</a></li>
-                        <li><a href="terms.html">Terms of Service</a></li>
-                    </ul>
-                </div>
+        <div class="container footer-inner">
+            <div class="footer-brand">
+                <img src="lg1.png" alt="IEB Studio" class="footer-logo">
+                <span>IEB Studio</span>
             </div>
-            <div class="footer-bottom">
-                <p>&copy; 2026 IEB. Made with ❤️ by two devs.</p>
-                <div class="footer-social">
-                    <a href="https://github.com/iebgames" target="_blank" aria-label="GitHub" class="social-link">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path
-                                d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22" />
-                        </svg>
-                    </a>
-                </div>
+            <div class="footer-links">
+                <a href="https://github.com/iebgames" target="_blank" rel="noopener noreferrer">GitHub</a>
+                <a href="https://www.instagram.com/ieb_software/" target="_blank" rel="noopener noreferrer">Instagram</a>
+                <a href="https://buymeacoffee.com/iklim" target="_blank" rel="noopener noreferrer">Buy Me a Coffee</a>
             </div>
         </div>
     </footer>
 
-    <!-- Back to Top -->
-    <button class="back-to-top" id="back-to-top" aria-label="Back to top">
-        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="18 15 12 9 6 15" />
-        </svg>
-    </button>
+    <!-- Auth Modal -->
+    <div class="modal-backdrop" id="auth-modal" aria-hidden="true">
+        <div class="modal-box" id="auth-modal-content"></div>
+    </div>
 
-    <!-- Cookie Consent Banner -->
-    <div id="cookie-banner" class="cookie-banner hidden">
-        <div class="cookie-banner-content">
-            <h3>🍪 Cookie Consent</h3>
-            <p>We use cookies to personalize content and ads, to provide social media features and to analyze our traffic. We also share information about your use of our site with our advertising and analytics partners (including Google AdSense). You consent to our cookies if you continue to use our website. See our <a href="privacy.html">Privacy Policy</a> for details.</p>
-            <div class="cookie-banner-actions">
-                <button id="cookie-accept-all" class="btn btn-primary btn-sm">Accept All</button>
-                <button id="cookie-reject-all" class="btn btn-secondary btn-sm">Reject Non-Essential</button>
+    <!-- Profile / Settings Modal -->
+    <div class="modal-backdrop" id="profile-modal" aria-hidden="true">
+        <div class="modal-box" id="profile-modal-content"></div>
+    </div>
+
+    <!-- Confirm Modal -->
+    <div class="modal-backdrop" id="confirm-modal" aria-hidden="true">
+        <div class="modal-box modal-box-sm">
+            <h3 id="confirm-title">Confirm</h3>
+            <p id="confirm-text" class="modal-subtext"></p>
+            <div class="modal-actions-end">
+                <button class="btn btn-outline btn-sm" id="confirm-cancel">Cancel</button>
+                <button class="btn btn-red btn-sm" id="confirm-ok">Delete</button>
             </div>
         </div>
     </div>
 
-    <script src="script.js"></script>
+    <!-- Media Lightbox -->
+    <div class="modal-backdrop" id="lightbox-modal" aria-hidden="true">
+        <button class="lightbox-close" id="lightbox-close" aria-label="Close">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+        <div class="lightbox-body" id="lightbox-body"></div>
+    </div>
+
+    <!-- Toasts -->
+    <div class="toast-container" id="toasts"></div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+    <script src="js/app.js"></script>
 </body>
-
-
 </html>
