@@ -12,6 +12,13 @@
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+    <!-- Top Scroll Progress Bar -->
+    <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+    <!-- Minimalist Cursor Ring (Desktop) -->
+    <div class="cursor-ring" id="cursor-ring" aria-hidden="true"></div>
+    <!-- Ambient Dot-Matrix Canvas -->
+    <canvas class="ambient-dots" id="ambient-dots" aria-hidden="true"></canvas>
+
     <!-- Top Navigation -->
     <header class="navbar">
         <div class="container navbar-inner">
@@ -20,293 +27,393 @@
                 <span class="brand-name">IEB Studio</span>
             </a>
 
-            <nav class="nav-links" aria-label="Primary">
+            <nav class="nav-links" id="nav-links" aria-label="Primary">
+                <span class="nav-indicator" id="nav-indicator" aria-hidden="true"></span>
                 <a href="#home" class="nav-link active" data-view-link="home">Home</a>
                 <a href="#explore" class="nav-link" data-view-link="explore">Explore Apps</a>
                 <a href="#support" class="nav-link" data-view-link="support">Support Us</a>
             </nav>
 
-            <div class="nav-actions" id="nav-auth-area">
-                <button class="btn btn-outline btn-sm" id="open-auth-btn">Sign In</button>
+            <div class="nav-right-group">
+                <div class="nav-search-morph" id="nav-search-morph">
+                    <button type="button" class="cmd-trigger" id="open-cmd-btn" title="Quick Search (Ctrl+K)" aria-label="Search">
+                        <svg class="cmd-trigger-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                        <span class="cmd-trigger-label">
+                            <span class="cmd-trigger-text">Search</span>
+                            <kbd class="kbd-hint">Ctrl K</kbd>
+                        </span>
+                    </button>
+                    <input type="text" class="nav-search-input" id="nav-search-input" placeholder="Search apps or pages..." autocomplete="off">
+                    <button type="button" class="nav-search-close" id="nav-search-close" aria-label="Close search">✕</button>
+                    <div class="nav-search-results" id="nav-search-results"></div>
+                </div>
+                <div class="nav-actions" id="nav-auth-area">
+                    <button class="btn btn-outline btn-sm" id="open-auth-btn">Sign In</button>
+                </div>
             </div>
         </div>
     </header>
 
-    <!-- VIEW 1: HOME (IEB Studio Showcase) -->
-    <main id="view-home" class="page-view active">
-        <section class="studio-hero">
-            <div class="container">
-                <div class="hero-bento">
-                    <div class="studio-banner">
-                        <div class="kicker-row">
-                            <span class="kicker-squares" aria-hidden="true">
-                                <i class="sq-yellow"></i>
-                                <i class="sq-red"></i>
-                                <i class="sq-blue"></i>
-                                <i class="sq-white"></i>
-                            </span>
-                            <span class="mono-label">INDIE SOFTWARE STUDIO</span>
-                        </div>
-
-                        <h1 class="studio-title">Independent software, built clean.</h1>
-                        <p class="studio-lead">
-                            <strong>IEB Studio</strong> is an indie software company crafting desktop launchers, developer utilities, and Android applications — shipped directly with zero bloat.
-                        </p>
-
-                        <div class="studio-cta-row">
-                            <button class="btn btn-white btn-md" id="go-explore-btn">
-                                Explore Apps
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-                            </button>
-                            <a href="https://github.com/iebgames" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-md">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
-                                GitHub
-                            </a>
-                            <a href="https://www.instagram.com/ieb_software/" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-md">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
-                                Instagram
-                            </a>
-                        </div>
-                    </div>
-
-                    <div class="studio-mark-panel" aria-hidden="true">
-                        <div class="mark-frame">
-                            <img src="lg1.png" alt="IEB Studio Emblem" class="mark-emblem">
-                        </div>
-                        <div class="mark-caption">
-                            <span class="mono">IEB STUDIO</span>
-                            <span class="mark-palette">
-                                <span class="c-yellow"></span>
-                                <span class="c-red"></span>
-                                <span class="c-blue"></span>
-                                <span class="c-white"></span>
-                            </span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Studio Pillars -->
-        <section class="section section-bordered">
-            <div class="container">
-                <div class="section-head-compact">
-                    <div class="kicker-row">
-                        <span class="kicker-squares" aria-hidden="true"><i class="sq-blue"></i></span>
-                        <span class="mono-label">WHAT WE BUILD</span>
-                    </div>
-                    <h2 class="section-title">Designed for speed and simplicity</h2>
-                </div>
-
-                <div class="pillars-grid">
-                    <div class="pillar-card pillar-blue">
-                        <div class="pillar-top">
-                            <span class="pillar-index mono">01</span>
-                            <span class="pillar-dot"></span>
-                        </div>
-                        <h3>Desktop &amp; Mobile</h3>
-                        <p>Applications built for Windows PC and Android, distributed cleanly through IEB Store and direct releases.</p>
-                    </div>
-                    <div class="pillar-card pillar-yellow">
-                        <div class="pillar-top">
-                            <span class="pillar-index mono">02</span>
-                            <span class="pillar-dot"></span>
-                        </div>
-                        <h3>Unified Ecosystem</h3>
-                        <p>One IEB Store account works across desktop, mobile, and the web to rate apps, post reviews, and stay updated.</p>
-                    </div>
-                    <div class="pillar-card pillar-red">
-                        <div class="pillar-top">
-                            <span class="pillar-index mono">03</span>
-                            <span class="pillar-dot"></span>
-                        </div>
-                        <h3>Open &amp; Independent</h3>
-                        <p>Built by an indie studio with public repositories on GitHub and direct support from our community.</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Latest Releases Preview (Live from Supabase) -->
-        <section class="section section-bordered">
-            <div class="container">
-                <div class="section-head-row">
-                    <div>
-                        <div class="kicker-row">
-                            <span class="kicker-squares" aria-hidden="true"><i class="sq-red"></i></span>
-                            <span class="mono-label">RELEASES</span>
-                        </div>
-                        <h2 class="section-title">Latest from IEB Studio</h2>
-                    </div>
-                    <button class="btn btn-outline btn-sm" id="home-view-all-apps">
-                        View All in Explore Apps
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-                    </button>
-                </div>
-
-                <div class="apps-grid" id="home-featured-grid">
-                    <div class="loading-state">
-                        <div class="spinner"></div>
-                        <p>Loading latest releases...</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Support Us & Links Section -->
-        <section class="section section-bordered" id="support">
-            <div class="container support-grid">
-                <div class="support-copy">
-                    <div class="kicker-row">
-                        <span class="kicker-squares" aria-hidden="true"><i class="sq-yellow"></i></span>
-                        <span class="mono-label">COMMUNITY &amp; LINKS</span>
-                    </div>
-                    <h2 class="section-title">Support Us</h2>
-                    <p class="support-desc">
-                        IEB Studio is an independent software studio. If you enjoy our tools and launchers, you can support our work or follow our releases below.
-                    </p>
-                </div>
-
-                <div class="support-actions">
-                    <a href="https://buymeacoffee.com/iklim" target="_blank" rel="noopener noreferrer" class="link-card link-card-yellow">
-                        <div class="link-card-icon">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
-                        </div>
-                        <div class="link-card-body">
-                            <span class="link-card-title">Buy Me a Coffee</span>
-                            <span class="link-card-url">buymeacoffee.com/iklim</span>
-                        </div>
-                        <svg class="link-card-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
-                    </a>
-
-                    <a href="https://github.com/iebgames" target="_blank" rel="noopener noreferrer" class="link-card link-card-white">
-                        <div class="link-card-icon">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
-                        </div>
-                        <div class="link-card-body">
-                            <span class="link-card-title">GitHub</span>
-                            <span class="link-card-url">github.com/iebgames</span>
-                        </div>
-                        <svg class="link-card-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
-                    </a>
-
-                    <a href="https://www.instagram.com/ieb_software/" target="_blank" rel="noopener noreferrer" class="link-card link-card-red">
-                        <div class="link-card-icon">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
-                        </div>
-                        <div class="link-card-body">
-                            <span class="link-card-title">Instagram</span>
-                            <span class="link-card-url">@ieb_software</span>
-                        </div>
-                        <svg class="link-card-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
-                    </a>
-                </div>
-            </div>
-        </section>
-    </main>
-
-    <!-- VIEW 2: EXPLORE APPS (IEB Store Banner + App Catalog) -->
-    <main id="view-explore" class="page-view">
-        <section class="explore-page">
-            <div class="container">
-                <!-- IEB Store Download Banner inside Explore Apps -->
-                <div class="store-showcase explore-store-banner" id="store">
-                    <div class="store-showcase-left">
-                        <div class="store-brand-row">
-                            <div class="store-logo-box">
-                                <img src="storelogo.png" alt="IEB Store Logo" class="store-showcase-logo">
+    <!-- Elastic Overscroll Shell -->
+    <div id="elastic-shell" class="elastic-shell">
+        <!-- VIEW 1: HOME (IEB Studio Showcase) -->
+        <main id="view-home" class="page-view active">
+            <section class="studio-hero">
+                <div class="container">
+                    <div class="hero-bento">
+                        <div class="studio-banner spotlight-card">
+                            <div class="kicker-row">
+                                <span class="kicker-squares" aria-hidden="true">
+                                    <i class="sq-yellow"></i>
+                                    <i class="sq-red"></i>
+                                    <i class="sq-blue"></i>
+                                    <i class="sq-white"></i>
+                                </span>
+                                <span class="mono-label" id="hero-kicker-text">INDIE SOFTWARE STUDIO</span>
                             </div>
-                            <div>
-                                <div class="mono-label">OFFICIAL CLIENT &amp; HUB</div>
-                                <h2 class="store-showcase-name">IEB Store</h2>
+
+                            <h1 class="studio-title">Independent software, built clean.</h1>
+                            <p class="studio-lead">
+                                <strong>IEB Studio</strong> is an indie software company crafting desktop launchers, developer utilities, and Android applications — shipped directly with zero bloat.
+                            </p>
+
+                            <div class="studio-cta-row">
+                                <button class="btn btn-white btn-md magnetic-btn" id="go-explore-btn">
+                                    Explore Apps
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                                </button>
+                                <a href="https://github.com/iebgames" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-md magnetic-btn">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+                                    GitHub
+                                </a>
+                                <a href="https://www.instagram.com/ieb_software/" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-md magnetic-btn">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+                                    Instagram
+                                </a>
                             </div>
                         </div>
 
-                        <h3 class="store-headline">Wanna access everything in one place?</h3>
-                        <p class="store-desc">
-                            Download <strong>IEB Store</strong> to browse, install, update, and review all IEB Studio applications on Desktop and Android from one unified client.
+                        <!-- Interactive 6-Mode Logo Panel -->
+                        <div class="studio-mark-panel spotlight-card tilt-card" id="logo-panel" data-logo-mode="normal">
+                            <div class="mark-frame" id="logo-stage" role="button" tabindex="0" aria-label="Interactive IEB Studio Logo. Click to switch visual mode.">
+                                <canvas id="logo-canvas" width="320" height="320"></canvas>
+                            </div>
+                            <div class="mark-caption">
+                                <div class="mode-status-row">
+                                    <span class="mono" id="logo-mode-label">ORIGINAL</span>
+                                    <div class="mode-dots" id="mode-dots">
+                                        <button type="button" class="mode-dot active" data-dot="0" title="Original"></button>
+                                        <button type="button" class="mode-dot" data-dot="1" title="Liquid Glass"></button>
+                                        <button type="button" class="mode-dot" data-dot="2" title="Paper Sketch"></button>
+                                        <button type="button" class="mode-dot" data-dot="3" title="Blueprint"></button>
+                                        <button type="button" class="mode-dot" data-dot="4" title="ASCII"></button>
+                                        <button type="button" class="mode-dot" data-dot="5" title="Pixel Mosaic"></button>
+                                    </div>
+                                </div>
+                                <span class="mark-palette">
+                                    <span class="c-yellow"></span>
+                                    <span class="c-red"></span>
+                                    <span class="c-blue"></span>
+                                    <span class="c-white"></span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Studio Pillars -->
+            <section class="section section-bordered">
+                <div class="container">
+                    <div class="section-head-compact">
+                        <div class="kicker-row">
+                            <span class="kicker-squares" aria-hidden="true"><i class="sq-blue"></i></span>
+                            <span class="mono-label">WHAT WE BUILD</span>
+                        </div>
+                        <h2 class="section-title">Designed for speed and simplicity</h2>
+                    </div>
+
+                    <div class="pillars-grid">
+                        <div class="pillar-card pillar-blue spotlight-card">
+                            <div class="pillar-top">
+                                <span class="pillar-index mono">01</span>
+                                <span class="pillar-dot"></span>
+                            </div>
+                            <h3>Desktop &amp; Mobile</h3>
+                            <p>Applications built for Windows PC and Android, distributed cleanly through IEB Store and direct releases.</p>
+                        </div>
+                        <div class="pillar-card pillar-yellow spotlight-card">
+                            <div class="pillar-top">
+                                <span class="pillar-index mono">02</span>
+                                <span class="pillar-dot"></span>
+                            </div>
+                            <h3>Unified Ecosystem</h3>
+                            <p>One IEB Store account works across desktop, mobile, and the web to rate apps, post reviews, and stay updated.</p>
+                        </div>
+                        <div class="pillar-card pillar-red spotlight-card">
+                            <div class="pillar-top">
+                                <span class="pillar-index mono">03</span>
+                                <span class="pillar-dot"></span>
+                            </div>
+                            <h3>Open &amp; Independent</h3>
+                            <p>Built by an indie studio with public repositories on GitHub and direct support from our community.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Latest Releases Preview (Live from Supabase) -->
+            <section class="section section-bordered">
+                <div class="container">
+                    <div class="section-head-row">
+                        <div>
+                            <div class="kicker-row">
+                                <span class="kicker-squares" aria-hidden="true"><i class="sq-red"></i></span>
+                                <span class="mono-label">RELEASES</span>
+                            </div>
+                            <h2 class="section-title">Latest from IEB Studio</h2>
+                        </div>
+                        <button class="btn btn-outline btn-sm" id="home-view-all-apps">
+                            View All in Explore Apps
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                        </button>
+                    </div>
+
+                    <div class="apps-grid" id="home-featured-grid">
+                        <div class="skeleton-card"><div class="skel-top"><div class="skel-box skel-logo"></div><div class="skel-lines"><div class="skel-box skel-title"></div><div class="skel-box skel-ver"></div></div></div><div class="skel-box skel-desc"></div><div class="skel-box skel-foot"></div></div>
+                        <div class="skeleton-card"><div class="skel-top"><div class="skel-box skel-logo"></div><div class="skel-lines"><div class="skel-box skel-title"></div><div class="skel-box skel-ver"></div></div></div><div class="skel-box skel-desc"></div><div class="skel-box skel-foot"></div></div>
+                        <div class="skeleton-card"><div class="skel-top"><div class="skel-box skel-logo"></div><div class="skel-lines"><div class="skel-box skel-title"></div><div class="skel-box skel-ver"></div></div></div><div class="skel-box skel-desc"></div><div class="skel-box skel-foot"></div></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Support Us & Links Section -->
+            <section class="section section-bordered reveal-section" id="support">
+                <div class="container support-grid">
+                    <div class="support-copy">
+                        <div class="kicker-row">
+                            <span class="kicker-squares" aria-hidden="true"><i class="sq-yellow"></i></span>
+                            <span class="mono-label">COMMUNITY &amp; LINKS</span>
+                        </div>
+                        <h2 class="section-title">Support Us</h2>
+                        <p class="support-desc">
+                            IEB Studio is an independent software studio. If you enjoy our tools and launchers, you can support our work or follow our releases below.
                         </p>
                     </div>
 
-                    <div class="store-showcase-right">
-                        <div class="platform-switch" role="tablist" aria-label="Select platform for IEB Store">
-                            <button class="platform-tab active" data-store-platform="pc" role="tab" aria-selected="true">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-                                Desktop (Windows)
-                            </button>
-                            <button class="platform-tab" data-store-platform="mobile" role="tab" aria-selected="false">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
-                                Mobile (Android APK)
-                            </button>
-                        </div>
+                    <div class="support-actions">
+                        <a href="https://buymeacoffee.com/iklim" target="_blank" rel="noopener noreferrer" class="link-card link-card-yellow spotlight-card">
+                            <div class="link-card-icon">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+                            </div>
+                            <div class="link-card-body">
+                                <span class="link-card-title">Buy Me a Coffee</span>
+                                <span class="link-card-url">buymeacoffee.com/iklim</span>
+                            </div>
+                            <svg class="link-card-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+                        </a>
 
-                        <div class="store-download-meta">
-                            <span class="mono" id="store-file-label">IEB_Store_Setup.exe</span>
-                            <span class="meta-badge">v1.0.0</span>
-                        </div>
+                        <a href="https://github.com/iebgames" target="_blank" rel="noopener noreferrer" class="link-card link-card-white spotlight-card">
+                            <div class="link-card-icon">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+                            </div>
+                            <div class="link-card-body">
+                                <span class="link-card-title">GitHub</span>
+                                <span class="link-card-url">github.com/iebgames</span>
+                            </div>
+                            <svg class="link-card-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+                        </a>
 
-                        <a href="https://github.com/iebgames/iebstore/releases/download/1.0.0/IEB_Store_Setup.exe" class="btn btn-blue btn-lg store-dl-btn" id="download-store-btn" target="_blank" rel="noopener noreferrer">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                            <span id="download-store-label">Download IEB Store (PC)</span>
+                        <a href="https://www.instagram.com/ieb_software/" target="_blank" rel="noopener noreferrer" class="link-card link-card-red spotlight-card">
+                            <div class="link-card-icon">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+                            </div>
+                            <div class="link-card-body">
+                                <span class="link-card-title">Instagram</span>
+                                <span class="link-card-url">@ieb_software</span>
+                            </div>
+                            <svg class="link-card-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
                         </a>
                     </div>
                 </div>
+            </section>
+        </main>
 
-                <!-- App Catalog -->
-                <div class="explore-header">
-                    <div>
-                        <div class="kicker-row">
-                            <span class="kicker-squares" aria-hidden="true"><i class="sq-blue"></i></span>
-                            <span class="mono-label">IEB STORE CATALOG</span>
+        <!-- VIEW 2: EXPLORE APPS (IEB Store Banner + App Catalog) -->
+        <main id="view-explore" class="page-view">
+            <section class="explore-page">
+                <div class="container">
+                    <!-- IEB Store Download Banner inside Explore Apps -->
+                    <div class="store-showcase explore-store-banner spotlight-card" id="store">
+                        <div class="store-showcase-left">
+                            <div class="store-brand-row">
+                                <div class="store-logo-box">
+                                    <img src="storelogo.png" alt="IEB Store Logo" class="store-showcase-logo">
+                                </div>
+                                <div>
+                                    <div class="mono-label">OFFICIAL CLIENT &amp; HUB</div>
+                                    <h2 class="store-showcase-name">IEB Store</h2>
+                                </div>
+                            </div>
+
+                            <h3 class="store-headline">Wanna access everything in one place?</h3>
+                            <p class="store-desc">
+                                Download <strong>IEB Store</strong> to browse, install, update, and review all IEB Studio applications on Desktop and Android from one unified client.
+                            </p>
                         </div>
-                        <h1 class="section-title">Explore Apps</h1>
+
+                        <div class="store-showcase-right">
+                            <div class="platform-switch" role="tablist" aria-label="Select platform for IEB Store">
+                                <button class="platform-tab active" data-store-platform="pc" role="tab" aria-selected="true">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                                    Desktop (Windows)
+                                </button>
+                                <button class="platform-tab" data-store-platform="mobile" role="tab" aria-selected="false">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+                                    Mobile (Android APK)
+                                </button>
+                            </div>
+
+                            <div class="store-download-meta">
+                                <span class="mono" id="store-file-label">IEB_Store_Setup.exe</span>
+                                <div style="display:flex;align-items:center;gap:6px">
+                                    <span class="meta-badge" id="store-os-badge" style="display:none">AUTO</span>
+                                    <span class="meta-badge">v1.0.0</span>
+                                </div>
+                            </div>
+
+                            <a href="https://github.com/iebgames/iebstore/releases/download/1.0.0/IEB_Store_Setup.exe" class="btn btn-blue btn-lg store-dl-btn magnetic-btn" id="download-store-btn" target="_blank" rel="noopener noreferrer">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                                <span id="download-store-label">Download IEB Store (PC)</span>
+                            </a>
+                        </div>
                     </div>
 
-                    <div class="explore-controls">
-                        <div class="search-box">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                            <input type="text" id="app-search" placeholder="Search apps..." autocomplete="off">
+                    <!-- App Catalog -->
+                    <div class="explore-header">
+                        <div>
+                            <div class="kicker-row">
+                                <span class="kicker-squares" aria-hidden="true"><i class="sq-blue"></i></span>
+                                <span class="mono-label">IEB STORE CATALOG</span>
+                            </div>
+                            <div class="explore-title-row">
+                                <h1 class="section-title">Explore Apps</h1>
+                                <span class="meta-badge" id="explore-count">0</span>
+                            </div>
                         </div>
 
-                        <div class="filter-pills" id="platform-filters">
-                            <button class="filter-pill active" data-filter="all">All</button>
-                            <button class="filter-pill" data-filter="pc">PC</button>
-                            <button class="filter-pill" data-filter="mobile">Mobile</button>
+                        <div class="explore-controls">
+                            <div class="search-wrap">
+                                <div class="search-box">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                                    <input type="text" id="app-search" placeholder="Search apps..." autocomplete="off">
+                                    <button type="button" class="search-clear-btn" id="app-search-clear" aria-label="Clear search" style="display:none">✕</button>
+                                </div>
+                                <div class="search-suggestions" id="search-suggestions"></div>
+                            </div>
+
+                            <div class="filter-pills" id="platform-filters">
+                                <span class="filter-indicator" id="filter-indicator" aria-hidden="true"></span>
+                                <button class="filter-pill active" data-filter="all">All</button>
+                                <button class="filter-pill" data-filter="pc">PC</button>
+                                <button class="filter-pill" data-filter="mobile">Mobile</button>
+                            </div>
+
+                            <select class="filter-select explore-sort" id="app-sort" aria-label="Sort applications">
+                                <option value="newest">Newest</option>
+                                <option value="rated">Top Rated</option>
+                                <option value="name">Name A–Z</option>
+                            </select>
                         </div>
+                    </div>
+
+                    <div class="apps-grid" id="apps-grid">
+                        <div class="skeleton-card"><div class="skel-top"><div class="skel-box skel-logo"></div><div class="skel-lines"><div class="skel-box skel-title"></div><div class="skel-box skel-ver"></div></div></div><div class="skel-box skel-desc"></div><div class="skel-box skel-foot"></div></div>
+                        <div class="skeleton-card"><div class="skel-top"><div class="skel-box skel-logo"></div><div class="skel-lines"><div class="skel-box skel-title"></div><div class="skel-box skel-ver"></div></div></div><div class="skel-box skel-desc"></div><div class="skel-box skel-foot"></div></div>
+                        <div class="skeleton-card"><div class="skel-top"><div class="skel-box skel-logo"></div><div class="skel-lines"><div class="skel-box skel-title"></div><div class="skel-box skel-ver"></div></div></div><div class="skel-box skel-desc"></div><div class="skel-box skel-foot"></div></div>
                     </div>
                 </div>
+            </section>
+        </main>
 
-                <div class="apps-grid" id="apps-grid">
-                    <div class="loading-state">
-                        <div class="spinner"></div>
-                        <p>Loading applications from IEB Store...</p>
-                    </div>
+        <!-- VIEW 3: FULL-SCREEN APP DETAIL PAGE -->
+        <main id="view-detail" class="page-view">
+            <section class="detail-page-wrap">
+                <div class="container" id="app-detail-content"></div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="container footer-inner">
+                <div class="footer-brand">
+                    <img src="lg1.png" alt="IEB Studio" class="footer-logo">
+                    <span>IEB Studio</span>
+                    <span class="footer-meta mono" id="footer-live-meta"></span>
+                </div>
+                <div class="footer-links">
+                    <a href="https://github.com/iebgames" target="_blank" rel="noopener noreferrer">GitHub</a>
+                    <a href="https://www.instagram.com/ieb_software/" target="_blank" rel="noopener noreferrer">Instagram</a>
+                    <a href="https://buymeacoffee.com/iklim" target="_blank" rel="noopener noreferrer">Buy Me a Coffee</a>
                 </div>
             </div>
-        </section>
-    </main>
+        </footer>
+    </div>
 
-    <!-- VIEW 3: FULL-SCREEN APP DETAIL PAGE -->
-    <main id="view-detail" class="page-view">
-        <section class="detail-page-wrap">
-            <div class="container" id="app-detail-content"></div>
-        </section>
-    </main>
+    <!-- Floating Back to Top -->
+    <button class="back-to-top" id="back-to-top" aria-label="Back to top" title="Back to top">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+    </button>
 
-    <!-- Footer -->
-    <footer class="footer">
-        <div class="container footer-inner">
-            <div class="footer-brand">
-                <img src="lg1.png" alt="IEB Studio" class="footer-logo">
-                <span>IEB Studio</span>
+    <!-- Secret Studio Terminal (typed "ieb") -->
+    <div class="modal-backdrop" id="terminal-modal" aria-hidden="true">
+        <div class="terminal-box">
+            <div class="terminal-topbar">
+                <span class="mono" style="font-size:0.74rem;color:var(--text-muted)">ieb-studio — shell</span>
+                <button type="button" class="modal-close" style="position:static;width:26px;height:26px" id="close-terminal-modal" aria-label="Close">✕</button>
             </div>
-            <div class="footer-links">
-                <a href="https://github.com/iebgames" target="_blank" rel="noopener noreferrer">GitHub</a>
-                <a href="https://www.instagram.com/ieb_software/" target="_blank" rel="noopener noreferrer">Instagram</a>
-                <a href="https://buymeacoffee.com/iklim" target="_blank" rel="noopener noreferrer">Buy Me a Coffee</a>
+            <div class="terminal-output mono" id="terminal-output"></div>
+            <div class="terminal-input-row">
+                <span class="mono" style="color:var(--blue)">ieb&gt;</span>
+                <input type="text" class="terminal-input mono" id="terminal-input" placeholder="Type 'help'..." autocomplete="off" spellcheck="false">
             </div>
         </div>
-    </footer>
+    </div>
+
+    <!-- Secret Keyboard Shortcuts Easter Egg Modal (#9) -->
+    <div class="modal-backdrop" id="shortcuts-modal" aria-hidden="true">
+        <div class="modal-box">
+            <button class="modal-close" id="close-shortcuts-modal" aria-label="Close">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+            <div class="kicker-row" style="margin-bottom:8px">
+                <span class="kicker-squares" aria-hidden="true"><i class="sq-yellow"></i><i class="sq-blue"></i></span>
+                <span class="mono-label">SECRET CONSOLE</span>
+            </div>
+            <h3 class="modal-title">Keyboard Shortcuts</h3>
+            <p class="modal-subtext">Hidden studio controls &amp; quick navigation.</p>
+            <div class="shortcuts-list">
+                <div class="shortcut-row"><span>Command Palette</span><kbd class="kbd-hint">Ctrl + K</kbd></div>
+                <div class="shortcut-row"><span>Cycle Logo Mode</span><kbd class="kbd-hint">← / → (focused)</kbd></div>
+                <div class="shortcut-row"><span>Post Review</span><kbd class="kbd-hint">Ctrl + Enter</kbd></div>
+                <div class="shortcut-row"><span>Lightbox Navigate</span><kbd class="kbd-hint">← / →</kbd></div>
+                <div class="shortcut-row"><span>Close Active Modal</span><kbd class="kbd-hint">Esc</kbd></div>
+                <div class="shortcut-row"><span>Toggle This Secret Panel</span><kbd class="kbd-hint">?</kbd></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Command Palette Modal (Ctrl+K) -->
+    <div class="modal-backdrop" id="cmd-modal" aria-hidden="true">
+        <div class="cmd-box">
+            <div class="cmd-input-row">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="cmd-input" placeholder="Jump to app, page, or action..." autocomplete="off">
+                <kbd class="kbd-hint">ESC</kbd>
+            </div>
+            <div class="cmd-results" id="cmd-results"></div>
+        </div>
+    </div>
 
     <!-- Auth Modal -->
     <div class="modal-backdrop" id="auth-modal" aria-hidden="true">
@@ -335,7 +442,13 @@
         <button class="lightbox-close" id="lightbox-close" aria-label="Close">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
+        <button class="lightbox-nav lightbox-prev" id="lightbox-prev" aria-label="Previous">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
         <div class="lightbox-body" id="lightbox-body"></div>
+        <button class="lightbox-nav lightbox-next" id="lightbox-next" aria-label="Next">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
     </div>
 
     <!-- Toasts -->
@@ -344,6 +457,7 @@
     <!-- Scripts -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+    <script src="js/logo-fx.js"></script>
     <script src="js/app.js"></script>
 </body>
 </html>
