@@ -39,9 +39,12 @@ const S = {
     ratings: {},
     searchQuery: '',
     platformFilter: 'all',
+    sortBy: 'newest',
     storePlatform: 'pc',
     selectedAppId: null,
     currentView: 'home',
+    lightboxMedia: [],
+    lightboxIdx: 0,
     reviews: [],
     reviewReactions: {},
     reviewReplies: {},
@@ -75,7 +78,8 @@ function toast(msg, type = 'info') {
     container.appendChild(el);
     setTimeout(() => {
         el.style.opacity = '0';
-        setTimeout(() => el.remove(), 220);
+        el.style.transform = 'translateX(14px)';
+        setTimeout(() => el.remove(), 240);
     }, 3200);
 }
 
@@ -152,28 +156,73 @@ function safeAvatar(url, cls = 'avatar-sm') {
 }
 
 // ==================== Modals & View Switching ====================
-function setModalOpen(el, open) {
+function setModalOpen(el, open, sourceEl = null) {
     if (!el) return;
+    const inner = el.querySelector('.modal-box, .cmd-box, .lightbox-body');
+    if (inner && open && sourceEl && typeof sourceEl.getBoundingClientRect === 'function') {
+        const sr = sourceEl.getBoundingClientRect();
+        const cx = window.innerWidth * 0.5;
+        const cy = window.innerHeight * 0.5;
+        const dx = (sr.left + sr.width * 0.5) - cx;
+        const dy = (sr.top + sr.height * 0.5) - cy;
+        inner.style.setProperty('--from-dx', `${dx.toFixed(1)}px`);
+        inner.style.setProperty('--from-dy', `${dy.toFixed(1)}px`);
+    } else if (inner && !open) {
+        inner.style.setProperty('--from-dx', '0px');
+        inner.style.setProperty('--from-dy', '16px');
+    }
     el.classList.toggle('open', open);
     el.setAttribute('aria-hidden', open ? 'false' : 'true');
 }
 
+const VIEW_ORDER = { home: 0, explore: 1, detail: 2 };
+
+function updateNavIndicator() {
+    const ind = document.getElementById('nav-indicator');
+    const active = document.querySelector('#nav-links .nav-link.active');
+    if (!ind || !active) return;
+    ind.style.width = `${active.offsetWidth}px`;
+    ind.style.transform = `translate3d(${active.offsetLeft - 4}px, 0, 0)`;
+}
+
+function updateFilterIndicator() {
+    const ind = document.getElementById('filter-indicator');
+    const active = document.querySelector('#platform-filters .filter-pill.active');
+    if (!ind || !active || !active.offsetWidth) return;
+    ind.style.width = `${active.offsetWidth}px`;
+    ind.style.transform = `translate3d(${active.offsetLeft - 3}px, 0, 0)`;
+}
+
 function switchView(viewName, scrollToId = null) {
+    const prevOrder = VIEW_ORDER[S.currentView] ?? 0;
+    const nextOrder = VIEW_ORDER[viewName] ?? 0;
+    const goingBack = nextOrder < prevOrder;
+
     S.currentView = viewName;
-    document.querySelectorAll('.page-view').forEach(v => v.classList.remove('active'));
-    document.getElementById(`view-${viewName}`)?.classList.add('active');
+    document.querySelectorAll('.page-view').forEach(v => {
+        v.classList.remove('active', 'dir-left');
+    });
+    const targetView = document.getElementById(`view-${viewName}`);
+    if (targetView) {
+        if (goingBack) targetView.classList.add('dir-left');
+        targetView.classList.add('active');
+    }
 
     document.querySelectorAll('[data-view-link]').forEach(link => {
         const target = link.dataset.viewLink;
         link.classList.toggle('active', target === viewName || (viewName === 'detail' && target === 'explore'));
     });
+    updateNavIndicator();
+    if (viewName === 'explore') {
+        requestAnimationFrame(updateFilterIndicator);
+    }
 
     if (scrollToId) {
         setTimeout(() => {
             document.getElementById(scrollToId)?.scrollIntoView({ behavior: 'smooth' });
         }, 40);
     } else {
-        window.scrollTo({ top: 0, behavior: 'instant' });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 }
 
@@ -210,8 +259,16 @@ async function loadProfile() {
 function renderNavAuth() {
     const area = document.getElementById('nav-auth-area');
     if (!S.user) {
-        area.innerHTML = `<button class="btn btn-outline btn-sm" id="open-auth-btn">Sign In</button>`;
-        document.getElementById('open-auth-btn').addEventListener('click', () => openAuthModal('login'));
+        area.innerHTML = `
+            <button class="btn btn-outline btn-sm" id="open-auth-btn">Sign In</button>
+            <div class="auth-inline-card" id="auth-inline-card" aria-hidden="true"></div>
+        `;
+        document.getElementById('open-auth-btn').addEventListener('click', (e) => {
+            e.stopPropagation();
+            const card = document.getElementById('auth-inline-card');
+            if (card?.classList.contains('open')) closeAuthModal();
+            else openAuthModal('login');
+        });
         return;
     }
 
@@ -245,10 +302,20 @@ function renderNavAuth() {
     document.getElementById('logout-btn').addEventListener('click', handleLogout);
 }
 
+function closeAuthModal() {
+    const inline = document.getElementById('auth-inline-card');
+    if (inline) {
+        inline.classList.remove('open');
+        inline.setAttribute('aria-hidden', 'true');
+    }
+    setModalOpen(document.getElementById('auth-modal'), false);
+}
+
 function openAuthModal(mode = 'login') {
     S.authMode = mode;
+    const inline = document.getElementById('auth-inline-card');
     const modal = document.getElementById('auth-modal');
-    const box = document.getElementById('auth-modal-content');
+    const box = inline || document.getElementById('auth-modal-content');
 
     if (mode === 'login') {
         box.innerHTML = `
@@ -328,8 +395,13 @@ function openAuthModal(mode = 'login') {
         box.querySelector('#switch-to-login').addEventListener('click', () => openAuthModal('login'));
     }
 
-    box.querySelector('#close-auth-modal').addEventListener('click', () => setModalOpen(modal, false));
-    setModalOpen(modal, true);
+    box.querySelector('#close-auth-modal').addEventListener('click', closeAuthModal);
+    if (inline) {
+        inline.classList.add('open');
+        inline.setAttribute('aria-hidden', 'false');
+    } else {
+        setModalOpen(modal, true);
+    }
 }
 
 async function handleLogin(e) {
@@ -348,7 +420,7 @@ async function handleLogin(e) {
     }
     S.user = data.user;
     await loadProfile();
-    setModalOpen(document.getElementById('auth-modal'), false);
+    closeAuthModal();
     renderNavAuth();
     toast('Signed in successfully!', 'success');
     if (S.selectedAppId) {
@@ -406,7 +478,7 @@ async function handleVerify(e) {
     }
     S.user = data.user;
     await loadProfile();
-    setModalOpen(document.getElementById('auth-modal'), false);
+    closeAuthModal();
     renderNavAuth();
     toast('Account verified and signed in!', 'success');
     if (S.selectedAppId) {
@@ -496,9 +568,27 @@ async function loadApps() {
     S.ratings = {};
     if (ratings) ratings.forEach(r => { S.ratings[r.app_id] = r; });
 
+    updateFilterCounts();
+    updateFooterMeta();
     renderAppsGrid();
     renderHomeFeatured();
     handleHashRoute();
+}
+
+function updateFilterCounts() {
+    const allCount = S.apps.length;
+    const pcCount = S.apps.filter(a => a.has_pc).length;
+    const mobCount = S.apps.filter(a => a.has_mobile).length;
+    const map = { all: `All (${allCount})`, pc: `PC (${pcCount})`, mobile: `Mobile (${mobCount})` };
+    document.querySelectorAll('#platform-filters .filter-pill').forEach(p => {
+        if (map[p.dataset.filter]) p.textContent = map[p.dataset.filter];
+    });
+    updateFilterIndicator();
+}
+
+function updateFooterMeta() {
+    const el = document.getElementById('footer-live-meta');
+    if (el) el.textContent = `${S.apps.length} ${S.apps.length === 1 ? 'APP' : 'APPS'} LIVE`;
 }
 
 function getWebsiteDirectUrl(app, platform) {
@@ -606,29 +696,57 @@ async function downloadAppForWeb(app, platform, progressEls) {
     }
 }
 
-function buildAppCardHtml(app) {
+function highlightMatch(text, query) {
+    const safe = esc(text || '');
+    if (!query) return safe;
+    const escapedQ = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return safe.replace(new RegExp(`(${escapedQ})`, 'gi'), '<mark class="search-hl">$1</mark>');
+}
+
+function buildAppCardHtml(app, idx = 0, query = '') {
     const r = S.ratings[app.id];
     const hasWebLink = Boolean(getWebsiteDirectUrl(app, 'pc') || getWebsiteDirectUrl(app, 'mobile'));
     const ratingHtml = r && r.review_count > 0
         ? `<span class="card-rating">${starSvg(true)} ${r.avg_rating} <span style="color:var(--text-muted);font-weight:400">(${r.review_count})</span></span>`
         : `<span class="card-rating" style="color:var(--text-muted);font-weight:400">No ratings</span>`;
 
+    const media = (app.app_media || []).slice(0, 2);
+
     return `
-        <article class="app-card" data-app-id="${esc(app.id)}">
+        <article class="app-card spotlight-card tilt-card app-card-stagger" style="animation-delay:${Math.min(idx, 12) * 35}ms" data-app-id="${esc(app.id)}">
             <div class="app-card-top">
                 ${safeLogo(app.logo_url, 'app-card-logo')}
                 <div class="app-card-title-wrap">
                     <div class="app-card-name-row">
-                        <h3 class="app-card-name">${esc(app.name)}</h3>
+                        <h3 class="app-card-name">${highlightMatch(app.name, query)}</h3>
                         ${isNew(app.created_at) ? '<span class="badge badge-new">NEW</span>' : ''}
                         ${app.is_upcoming ? '<span class="badge badge-upcoming">UPCOMING</span>' : ''}
                         ${!app.is_upcoming && !hasWebLink ? '<span class="badge badge-store-only">IEB Store Exclusive</span>' : ''}
                     </div>
                     <div class="app-card-version">v${esc(app.version)}</div>
                 </div>
-                <svg class="app-card-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+                <div class="quick-preview-wrap">
+                    <span class="card-quick-btn" data-quick-preview="${esc(app.id)}" aria-label="Preview ${esc(app.name)}">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </span>
+                    <div class="quick-hover-display">
+                        <div style="display:flex;align-items:center;justify-content:space-between">
+                            <span style="font-weight:600;font-size:0.84rem">${esc(app.name)}</span>
+                            <span class="mono" style="font-size:0.7rem;color:var(--text-muted)">v${esc(app.version)}</span>
+                        </div>
+                        ${media.length ? `
+                            <div class="qhd-shots">
+                                ${media.map(m => m.media_type === 'video'
+                                    ? `<video src="${esc(m.media_url)}" muted></video>`
+                                    : `<img src="${esc(m.media_url)}" alt="Screenshot">`
+                                ).join('')}
+                            </div>
+                        ` : ''}
+                        <p class="qhd-desc">${esc(app.description || 'No description provided.')}</p>
+                    </div>
+                </div>
             </div>
-            <p class="app-card-desc">${esc(app.description || 'No description provided.')}</p>
+            <p class="app-card-desc">${highlightMatch(app.description || 'No description provided.', query)}</p>
             <div class="app-card-footer">
                 <div class="platform-badges">
                     ${app.has_pc ? '<span class="badge badge-platform">PC</span>' : ''}
@@ -640,6 +758,17 @@ function buildAppCardHtml(app) {
     `;
 }
 
+function bindCardInteractions(container) {
+    container.querySelectorAll('.app-card').forEach(card => {
+        card.addEventListener('click', (e) => {
+            if (e.target.closest('.quick-preview-wrap')) return;
+            openAppDetail(card.dataset.appId);
+        });
+    });
+    bindSpotlightCards();
+    bindTiltCards();
+}
+
 function renderHomeFeatured() {
     const grid = document.getElementById('home-featured-grid');
     if (!grid) return;
@@ -648,16 +777,16 @@ function renderHomeFeatured() {
         grid.innerHTML = `<div class="empty-state"><p>No applications published yet.</p></div>`;
         return;
     }
-    grid.innerHTML = featured.map(buildAppCardHtml).join('');
-    grid.querySelectorAll('.app-card').forEach(card => {
-        card.addEventListener('click', () => openAppDetail(card.dataset.appId));
-    });
+    grid.innerHTML = featured.map((a, i) => buildAppCardHtml(a, i)).join('');
+    bindCardInteractions(grid);
+    observeGhostGroup(grid, '.app-card');
 }
 
 // ==================== Explore Apps Grid ====================
 function renderAppsGrid() {
     const grid = document.getElementById('apps-grid');
-    let apps = S.apps;
+    const countBadge = document.getElementById('explore-count');
+    let apps = [...S.apps];
 
     if (S.platformFilter === 'pc') {
         apps = apps.filter(a => a.has_pc);
@@ -673,18 +802,85 @@ function renderAppsGrid() {
         );
     }
 
+    if (S.sortBy === 'rated') {
+        apps.sort((a, b) => (S.ratings[b.id]?.avg_rating || 0) - (S.ratings[a.id]?.avg_rating || 0));
+    } else if (S.sortBy === 'name') {
+        apps.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+    }
+
+    if (countBadge) countBadge.textContent = String(apps.length);
+
     if (!apps.length) {
         grid.innerHTML = `<div class="empty-state"><p>${S.searchQuery ? 'No applications match your search.' : 'No applications published yet.'}</p></div>`;
         return;
     }
 
-    grid.innerHTML = apps.map(buildAppCardHtml).join('');
+    grid.innerHTML = apps.map((a, i) => buildAppCardHtml(a, i, S.searchQuery)).join('');
+    bindCardInteractions(grid);
+}
 
-    grid.querySelectorAll('.app-card').forEach(card => {
-        card.addEventListener('click', () => {
-            openAppDetail(card.dataset.appId);
-        });
+// ==================== Quick-Preview Drawer (#3) ====================
+function openQuickPreview(appId) {
+    const app = S.apps.find(a => a.id === appId);
+    if (!app) return;
+    const drawer = document.getElementById('quick-preview-drawer');
+    const content = document.getElementById('quick-preview-content');
+    const r = S.ratings[app.id];
+    const media = (app.app_media || []).slice(0, 3);
+    const webPcUrl = getWebsiteDirectUrl(app, 'pc');
+    const webMobileUrl = getWebsiteDirectUrl(app, 'mobile');
+    const hasDirect = (app.has_pc && webPcUrl) || (app.has_mobile && webMobileUrl);
+
+    content.innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:14px;border-bottom:1px solid var(--border)">
+            <span class="mono-label" style="margin:0">QUICK PREVIEW</span>
+            <button type="button" class="modal-close" style="position:static" id="close-quick-preview" aria-label="Close">${IC.close}</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:14px">
+            ${safeLogo(app.logo_url, 'app-card-logo')}
+            <div>
+                <h3 style="font-size:1.3rem;font-weight:700">${esc(app.name)}</h3>
+                <div class="mono" style="font-size:0.78rem;color:var(--text-muted)">v${esc(app.version)} · ${r && r.review_count ? `${r.avg_rating} ★ (${r.review_count})` : 'No ratings'}</div>
+            </div>
+        </div>
+        <div class="platform-badges">
+            ${app.has_pc ? '<span class="badge badge-platform">PC</span>' : ''}
+            ${app.has_mobile ? '<span class="badge badge-platform">Android</span>' : ''}
+            ${!app.is_upcoming && !hasDirect ? '<span class="badge badge-store-only">IEB Store Exclusive</span>' : ''}
+        </div>
+        <p style="font-size:0.9rem;color:var(--text-secondary);line-height:1.6">${esc(app.description || 'No description provided.')}</p>
+        ${media.length ? `
+            <div style="display:grid;grid-template-columns:repeat(${Math.min(media.length, 2)},1fr);gap:8px">
+                ${media.map(m => m.media_type === 'video'
+                    ? `<video src="${esc(m.media_url)}" muted style="width:100%;height:110px;object-fit:cover;border-radius:6px;border:1px solid var(--border)"></video>`
+                    : `<img src="${esc(m.media_url)}" alt="Preview" style="width:100%;height:110px;object-fit:cover;border-radius:6px;border:1px solid var(--border)">`
+                ).join('')}
+            </div>
+        ` : ''}
+        <div style="margin-top:auto;display:flex;flex-direction:column;gap:8px;padding-top:14px;border-top:1px solid var(--border)">
+            <button type="button" class="btn btn-white btn-md" id="qp-open-full" style="width:100%">Open Full App Page</button>
+            ${app.has_pc && webPcUrl ? `<button type="button" class="btn btn-blue btn-md" id="qp-dl-pc" style="width:100%">Download for PC</button>` : ''}
+            ${app.has_mobile && webMobileUrl ? `<button type="button" class="btn btn-yellow btn-md" id="qp-dl-mob" style="width:100%">Download APK</button>` : ''}
+        </div>
+    `;
+
+    drawer.classList.add('open');
+    drawer.setAttribute('aria-hidden', 'false');
+
+    content.querySelector('#close-quick-preview').addEventListener('click', closeQuickPreview);
+    content.querySelector('#qp-open-full').addEventListener('click', () => {
+        closeQuickPreview();
+        openAppDetail(app.id);
     });
+    content.querySelector('#qp-dl-pc')?.addEventListener('click', () => downloadAppForWeb(app, 'pc', {}));
+    content.querySelector('#qp-dl-mob')?.addEventListener('click', () => downloadAppForWeb(app, 'mobile', {}));
+}
+
+function closeQuickPreview() {
+    const drawer = document.getElementById('quick-preview-drawer');
+    if (!drawer) return;
+    drawer.classList.remove('open');
+    drawer.setAttribute('aria-hidden', 'true');
 }
 
 // ==================== Full-Screen App Detail Page ====================
@@ -708,9 +904,15 @@ async function openAppDetail(appId, updateHash = true) {
     box.innerHTML = `
         <div class="detail-topbar">
             <button class="btn btn-outline btn-sm" id="detail-back-btn">${IC.back} Back to Explore Apps</button>
-            <div class="platform-badges">
-                ${app.has_pc ? '<span class="badge badge-platform">PC</span>' : ''}
-                ${app.has_mobile ? '<span class="badge badge-platform">Android</span>' : ''}
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <div class="platform-badges">
+                    ${app.has_pc ? '<span class="badge badge-platform">PC</span>' : ''}
+                    ${app.has_mobile ? '<span class="badge badge-platform">Android</span>' : ''}
+                </div>
+                <button class="btn btn-outline btn-sm" id="detail-share-btn" title="Copy share link">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                    Share Link
+                </button>
             </div>
         </div>
 
@@ -759,9 +961,10 @@ async function openAppDetail(appId, updateHash = true) {
                 <span class="rating-big" id="detail-avg-rating">${r ? r.avg_rating : '-'}</span>
                 <div>
                     <div class="rating-stars-row" id="detail-avg-stars">${starsHtml(r ? r.avg_rating : 0)}</div>
-                    <span class="rating-count" id="detail-rating-count">${r ? `${r.review_count} ratings` : 'No ratings yet'}</span>
+                    <span class="rating-count" id="detail-rating-count">${r ? `${r.review_count} ${r.review_count === 1 ? 'rating' : 'ratings'}` : 'No ratings yet'}</span>
                 </div>
             </div>
+            <div class="rating-breakdown" id="detail-rating-breakdown"></div>
         </div>
 
         <div class="detail-description">${esc(app.description || 'No description available.')}</div>
@@ -814,6 +1017,16 @@ async function openAppDetail(appId, updateHash = true) {
         switchView('explore');
     });
 
+    box.querySelector('#detail-share-btn')?.addEventListener('click', async () => {
+        const shareUrl = `${location.origin}${location.pathname}#app/${app.slug}`;
+        try {
+            await navigator.clipboard.writeText(shareUrl);
+            toast('Link copied to clipboard!', 'success');
+        } catch {
+            toast(shareUrl);
+        }
+    });
+
     const dlProgress = {
         wrap: box.querySelector('#detail-dl-progress'),
         fill: box.querySelector('#detail-dl-fill'),
@@ -833,8 +1046,39 @@ async function openAppDetail(appId, updateHash = true) {
         switchView('explore', 'store');
     });
 
-    box.querySelectorAll('.media-thumb').forEach(thumb => {
-        thumb.addEventListener('click', () => openLightbox(thumb.dataset.url, thumb.dataset.type));
+    S.lightboxMedia = media;
+    const mediaScroll = box.querySelector('.media-scroll');
+    let didDrag = false;
+    if (mediaScroll) {
+        let isDown = false;
+        let startX = 0;
+        let scrollLeft = 0;
+        mediaScroll.addEventListener('pointerdown', (e) => {
+            isDown = true;
+            didDrag = false;
+            startX = e.pageX - mediaScroll.offsetLeft;
+            scrollLeft = mediaScroll.scrollLeft;
+            mediaScroll.classList.add('dragging');
+        });
+        mediaScroll.addEventListener('pointermove', (e) => {
+            if (!isDown) return;
+            const x = e.pageX - mediaScroll.offsetLeft;
+            if (Math.abs(x - startX) > 6) didDrag = true;
+            mediaScroll.scrollLeft = scrollLeft - (x - startX) * 1.4;
+        });
+        const stopDrag = () => {
+            isDown = false;
+            mediaScroll.classList.remove('dragging');
+        };
+        mediaScroll.addEventListener('pointerup', stopDrag);
+        mediaScroll.addEventListener('pointerleave', stopDrag);
+    }
+
+    box.querySelectorAll('.media-thumb').forEach((thumb, idx) => {
+        thumb.addEventListener('click', () => {
+            if (didDrag) return;
+            openLightboxAt(idx);
+        });
     });
 
     box.querySelectorAll('.other-app-card').forEach(card => {
@@ -842,15 +1086,40 @@ async function openAppDetail(appId, updateHash = true) {
     });
 
     await loadReviews(app.id);
+    renderRatingBreakdown();
     renderDetailReviews();
 }
 
-function openLightbox(url, type) {
+function renderRatingBreakdown() {
+    const el = document.getElementById('detail-rating-breakdown');
+    if (!el) return;
+    const vals = Object.values(S.userRatingsMap || {}).filter(v => v >= 1 && v <= 5);
+    const total = vals.length;
+    el.innerHTML = [5, 4, 3, 2, 1].map(star => {
+        const count = vals.filter(v => v === star).length;
+        const pct = total ? Math.round((count / total) * 100) : 0;
+        return `
+            <div class="rating-bar-row">
+                <span>${star}★</span>
+                <div class="rating-bar-track"><div class="rating-bar-fill" style="width:${pct}%"></div></div>
+                <span style="min-width:24px;text-align:right">${count}</span>
+            </div>
+        `;
+    }).join('');
+}
+
+function openLightboxAt(idx) {
+    if (!S.lightboxMedia || !S.lightboxMedia.length) return;
+    S.lightboxIdx = (idx + S.lightboxMedia.length) % S.lightboxMedia.length;
+    const item = S.lightboxMedia[S.lightboxIdx];
     const lb = document.getElementById('lightbox-modal');
     const body = document.getElementById('lightbox-body');
-    body.innerHTML = type === 'video'
-        ? `<video src="${esc(url)}" controls autoplay></video>`
-        : `<img src="${esc(url)}" alt="Screenshot">`;
+    body.innerHTML = item.media_type === 'video'
+        ? `<video src="${esc(item.media_url)}" controls autoplay></video>`
+        : `<img src="${esc(item.media_url)}" alt="Screenshot">`;
+    const showNav = S.lightboxMedia.length > 1 ? 'flex' : 'none';
+    document.getElementById('lightbox-prev').style.display = showNav;
+    document.getElementById('lightbox-next').style.display = showNav;
     setModalOpen(lb, true);
 }
 
@@ -905,7 +1174,7 @@ async function refreshAppRatings(appId) {
     const countEl = document.getElementById('detail-rating-count');
     if (avgEl) avgEl.textContent = r ? r.avg_rating : '-';
     if (starsEl) starsEl.innerHTML = starsHtml(r ? r.avg_rating : 0);
-    if (countEl) countEl.textContent = r ? `${r.review_count} ratings` : 'No ratings yet';
+    if (countEl) countEl.textContent = r ? `${r.review_count} ${r.review_count === 1 ? 'rating' : 'ratings'}` : 'No ratings yet';
     renderAppsGrid();
 }
 
@@ -933,6 +1202,7 @@ async function submitStarRating(appId, rating) {
     toast(`Rated ${rating} / 5 stars`, 'success');
     await refreshAppRatings(appId);
     await loadReviews(appId);
+    renderRatingBreakdown();
     renderDetailReviews();
 }
 
@@ -1040,8 +1310,11 @@ function renderDetailReviews() {
                         ${[1, 2, 3, 4, 5].map(n => `<button type="button" class="star-btn" data-star="${n}">${starSvg(n <= S.myRating)}</button>`).join('')}
                     </div>
                 </div>
-                <textarea class="form-input" id="review-comment-input" rows="2" placeholder="Write a review..." style="resize:vertical;margin-bottom:10px"></textarea>
-                <button class="btn btn-white btn-sm" id="submit-review-btn">Post Review</button>
+                <textarea class="form-input" id="review-comment-input" rows="2" maxlength="500" placeholder="Write a review... (Ctrl+Enter to post)" style="resize:vertical;margin-bottom:10px"></textarea>
+                <div class="review-compose-foot">
+                    <button class="btn btn-white btn-sm" id="submit-review-btn">Post Review</button>
+                    <span class="char-counter mono" id="review-char-count">0 / 500</span>
+                </div>
             ` : `
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
                     <span style="font-size:0.88rem;color:var(--text-secondary)">Sign in with your IEB Store account to rate and write reviews.</span>
@@ -1153,6 +1426,19 @@ function renderDetailReviews() {
         const val = container.querySelector('#review-comment-input').value;
         submitReviewComment(S.selectedAppId, val);
     });
+    const revInput = container.querySelector('#review-comment-input');
+    const revCounter = container.querySelector('#review-char-count');
+    if (revInput && revCounter) {
+        revInput.addEventListener('input', () => {
+            revCounter.textContent = `${revInput.value.length} / 500`;
+        });
+        revInput.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                e.preventDefault();
+                submitReviewComment(S.selectedAppId, revInput.value);
+            }
+        });
+    }
 
     container.querySelector('#rev-filter-stars').addEventListener('change', (e) => {
         S.reviewFilterStars = e.target.value;
@@ -1315,10 +1601,110 @@ function bindGlobalEvents() {
         });
     });
 
-    // Explore search & filters
-    document.getElementById('app-search').addEventListener('input', (e) => {
+    // Explore search, live suggestions & recent searches (#4)
+    const appSearchEl = document.getElementById('app-search');
+    const appSearchClear = document.getElementById('app-search-clear');
+    const suggBox = document.getElementById('search-suggestions');
+
+    const saveRecentSearch = (q) => {
+        if (!q || q.length < 2) return;
+        try {
+            const list = JSON.parse(localStorage.getItem('ieb-recent-searches') || '[]').filter(x => x !== q);
+            list.unshift(q);
+            localStorage.setItem('ieb-recent-searches', JSON.stringify(list.slice(0, 4)));
+        } catch {}
+    };
+
+    const renderSuggestions = (q) => {
+        if (!suggBox) return;
+        const clean = (q || '').trim().toLowerCase();
+        if (!clean) {
+            let recents = [];
+            try { recents = JSON.parse(localStorage.getItem('ieb-recent-searches') || '[]'); } catch {}
+            if (!recents.length) {
+                suggBox.classList.remove('open');
+                return;
+            }
+            suggBox.innerHTML = `<div class="sugg-label">Recent</div>` + recents.map(r =>
+                `<button type="button" class="sugg-item" data-sugg-q="${esc(r)}"><span>${esc(r)}</span><span class="mono" style="font-size:0.7rem;color:var(--text-muted)">SEARCH</span></button>`
+            ).join('');
+            suggBox.classList.add('open');
+        } else {
+            const matches = S.apps.filter(a => (a.name || '').toLowerCase().includes(clean)).slice(0, 5);
+            if (!matches.length) {
+                suggBox.classList.remove('open');
+                return;
+            }
+            suggBox.innerHTML = `<div class="sugg-label">Matching Apps</div>` + matches.map(m =>
+                `<button type="button" class="sugg-item" data-sugg-app="${esc(m.id)}"><span>${highlightMatch(m.name, q)}</span><span class="mono" style="font-size:0.7rem;color:var(--text-muted)">v${esc(m.version)}</span></button>`
+            ).join('');
+            suggBox.classList.add('open');
+        }
+
+        suggBox.querySelectorAll('[data-sugg-q]').forEach(b => {
+            b.addEventListener('click', () => {
+                appSearchEl.value = b.dataset.suggQ;
+                S.searchQuery = b.dataset.suggQ;
+                if (appSearchClear) appSearchClear.style.display = 'inline-block';
+                suggBox.classList.remove('open');
+                renderAppsGrid();
+            });
+        });
+        suggBox.querySelectorAll('[data-sugg-app]').forEach(b => {
+            b.addEventListener('click', () => {
+                saveRecentSearch(appSearchEl.value.trim());
+                suggBox.classList.remove('open');
+                openAppDetail(b.dataset.suggApp);
+            });
+        });
+    };
+
+    appSearchEl?.addEventListener('input', (e) => {
         S.searchQuery = e.target.value.trim();
+        if (appSearchClear) appSearchClear.style.display = S.searchQuery ? 'inline-block' : 'none';
+        renderSuggestions(S.searchQuery);
         renderAppsGrid();
+    });
+    appSearchEl?.addEventListener('focus', () => renderSuggestions(appSearchEl.value));
+    appSearchEl?.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            appSearchEl.value = '';
+            S.searchQuery = '';
+            if (appSearchClear) appSearchClear.style.display = 'none';
+            suggBox?.classList.remove('open');
+            renderAppsGrid();
+        } else if (e.key === 'Enter' && S.searchQuery) {
+            saveRecentSearch(S.searchQuery);
+            suggBox?.classList.remove('open');
+        }
+    });
+    appSearchClear?.addEventListener('click', () => {
+        appSearchEl.value = '';
+        S.searchQuery = '';
+        appSearchClear.style.display = 'none';
+        suggBox?.classList.remove('open');
+        renderAppsGrid();
+        appSearchEl.focus();
+    });
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest('.search-wrap')) suggBox?.classList.remove('open');
+    });
+
+    // In-place morphing Navbar Search (#nav-search-morph)
+    initNavSearchMorph();
+
+    // Terminal & Shortcuts close
+    document.getElementById('close-terminal-modal')?.addEventListener('click', () => {
+        setModalOpen(document.getElementById('terminal-modal'), false);
+    });
+    document.getElementById('terminal-modal')?.addEventListener('click', (e) => {
+        if (e.target.id === 'terminal-modal') setModalOpen(e.target, false);
+    });
+    document.getElementById('close-shortcuts-modal')?.addEventListener('click', () => {
+        setModalOpen(document.getElementById('shortcuts-modal'), false);
+    });
+    document.getElementById('shortcuts-modal')?.addEventListener('click', (e) => {
+        if (e.target.id === 'shortcuts-modal') setModalOpen(e.target, false);
     });
 
     document.querySelectorAll('.filter-pill').forEach(pill => {
@@ -1326,8 +1712,50 @@ function bindGlobalEvents() {
             document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
             pill.classList.add('active');
             S.platformFilter = pill.dataset.filter;
+            updateFilterIndicator();
             renderAppsGrid();
         });
+    });
+
+    document.getElementById('app-sort')?.addEventListener('change', (e) => {
+        S.sortBy = e.target.value;
+        renderAppsGrid();
+    });
+
+    // Command Palette
+    document.getElementById('open-cmd-btn')?.addEventListener('click', (e) => openCmdPalette(e.currentTarget));
+    document.getElementById('cmd-modal')?.addEventListener('click', (e) => {
+        if (e.target.id === 'cmd-modal') setModalOpen(e.target, false);
+    });
+    document.getElementById('cmd-input')?.addEventListener('input', (e) => renderCmdResults(e.target.value));
+    document.getElementById('cmd-input')?.addEventListener('keydown', (e) => {
+        if (!cmdCurrentItems.length) return;
+        if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            cmdSelectedIdx = (cmdSelectedIdx + 1) % cmdCurrentItems.length;
+            updateCmdSelection();
+        } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            cmdSelectedIdx = (cmdSelectedIdx - 1 + cmdCurrentItems.length) % cmdCurrentItems.length;
+            updateCmdSelection();
+        } else if (e.key === 'Enter') {
+            e.preventDefault();
+            const item = cmdCurrentItems[cmdSelectedIdx];
+            if (item) {
+                setModalOpen(document.getElementById('cmd-modal'), false);
+                item.action();
+            }
+        }
+    });
+
+    // Lightbox prev/next
+    document.getElementById('lightbox-prev')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openLightboxAt(S.lightboxIdx - 1);
+    });
+    document.getElementById('lightbox-next')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openLightboxAt(S.lightboxIdx + 1);
     });
 
     // Modal backdrop close
@@ -1339,12 +1767,12 @@ function bindGlobalEvents() {
     });
     document.getElementById('lightbox-close').addEventListener('click', () => {
         setModalOpen(document.getElementById('lightbox-modal'), false);
-        document.getElementById('lightbox-body').innerHTML = '';
+        setTimeout(() => { document.getElementById('lightbox-body').innerHTML = ''; }, 280);
     });
     document.getElementById('lightbox-modal').addEventListener('click', (e) => {
         if (e.target.id === 'lightbox-modal') {
             setModalOpen(e.target, false);
-            document.getElementById('lightbox-body').innerHTML = '';
+            setTimeout(() => { document.getElementById('lightbox-body').innerHTML = ''; }, 280);
         }
     });
 
@@ -1359,30 +1787,858 @@ function bindGlobalEvents() {
         confirmCb = null;
     });
 
-    // Close user dropdown on outside click
-    document.addEventListener('click', () => {
+    // Close user dropdown / inline auth on outside click
+    document.addEventListener('click', (e) => {
         if (S.dropdownOpen) {
             S.dropdownOpen = false;
             document.getElementById('user-dropdown')?.classList.remove('open');
         }
+        if (!e.target.closest('#nav-auth-area')) {
+            const inline = document.getElementById('auth-inline-card');
+            if (inline?.classList.contains('open')) closeAuthModal();
+        }
     });
 
-    // Esc key closes open modals
+    // Keyboard shortcuts: Esc closes modals, Ctrl+K opens in-place search, ? Secret Shortcuts
     document.addEventListener('keydown', (e) => {
+        const tag = (e.target?.tagName || '').toLowerCase();
+        const isTyping = tag === 'input' || tag === 'textarea' || tag === 'select';
+
+        if (!isTyping && e.key === '?') {
+            e.preventDefault();
+            const sm = document.getElementById('shortcuts-modal');
+            const opening = !sm?.classList.contains('open');
+            setModalOpen(sm, opening);
+            if (opening) playSecretSound();
+            return;
+        }
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+            e.preventDefault();
+            openNavSearchMorph();
+            return;
+        }
+        const lbOpen = document.getElementById('lightbox-modal')?.classList.contains('open');
+        if (lbOpen && e.key === 'ArrowLeft') {
+            openLightboxAt(S.lightboxIdx - 1);
+            return;
+        }
+        if (lbOpen && e.key === 'ArrowRight') {
+            openLightboxAt(S.lightboxIdx + 1);
+            return;
+        }
         if (e.key === 'Escape') {
+            closeNavSearchMorph();
+            closeAuthModal();
+            setModalOpen(document.getElementById('terminal-modal'), false);
+            setModalOpen(document.getElementById('shortcuts-modal'), false);
+            setModalOpen(document.getElementById('cmd-modal'), false);
             setModalOpen(document.getElementById('lightbox-modal'), false);
             setModalOpen(document.getElementById('confirm-modal'), false);
-            setModalOpen(document.getElementById('auth-modal'), false);
             setModalOpen(document.getElementById('profile-modal'), false);
         }
     });
 
     window.addEventListener('hashchange', handleHashRoute);
+    window.addEventListener('resize', () => {
+        updateNavIndicator();
+        updateFilterIndicator();
+    }, { passive: true });
+}
+
+// ==================== Command Palette ====================
+let cmdSelectedIdx = 0;
+let cmdCurrentItems = [];
+
+function openCmdPalette(sourceEl = null) {
+    const modal = document.getElementById('cmd-modal');
+    const inp = document.getElementById('cmd-input');
+    if (!modal || !inp) return;
+    inp.value = '';
+    cmdSelectedIdx = 0;
+    renderCmdResults('');
+    setModalOpen(modal, true, sourceEl);
+    setTimeout(() => inp.focus(), 40);
+}
+
+function updateCmdSelection() {
+    document.querySelectorAll('#cmd-results .cmd-item').forEach((el, idx) => {
+        el.classList.toggle('selected', idx === cmdSelectedIdx);
+    });
+}
+
+function renderCmdResults(query) {
+    const box = document.getElementById('cmd-results');
+    if (!box) return;
+    const q = (query || '').trim().toLowerCase();
+
+    const items = [];
+    S.apps.forEach(a => {
+        items.push({
+            title: a.name,
+            tag: `APP · v${a.version}`,
+            action: () => openAppDetail(a.id)
+        });
+    });
+
+    items.push(
+        { title: 'Go to Home', tag: 'PAGE', action: () => { history.pushState(null, '', '#home'); switchView('home'); } },
+        { title: 'Go to Explore Apps', tag: 'PAGE', action: () => { history.pushState(null, '', '#explore'); switchView('explore'); } },
+        { title: 'Go to Support Us', tag: 'PAGE', action: () => { history.pushState(null, '', '#support'); switchView('home', 'support'); } },
+        { title: 'Switch Logo Mode (Original / Glass / Sketch / Blueprint / ASCII / Mosaic)', tag: 'ACTION', action: () => { history.pushState(null, '', '#home'); switchView('home'); window.iebLogoFx?.cycleMode(); } },
+        { title: S.user ? 'Account Settings' : 'Sign In to IEB Store', tag: 'ACCOUNT', action: () => S.user ? openProfileModal() : openAuthModal('login') }
+    );
+
+    cmdCurrentItems = q ? items.filter(i => i.title.toLowerCase().includes(q) || i.tag.toLowerCase().includes(q)) : items.slice(0, 7);
+    cmdSelectedIdx = 0;
+
+    if (!cmdCurrentItems.length) {
+        box.innerHTML = `<div style="padding:18px;text-align:center;color:var(--text-muted);font-size:0.86rem">No matching results.</div>`;
+        return;
+    }
+
+    box.innerHTML = cmdCurrentItems.map((item, i) => `
+        <button type="button" class="cmd-item ${i === 0 ? 'selected' : ''}" data-cmd-idx="${i}">
+            <span>${esc(item.title)}</span>
+            <span class="cmd-item-tag">${esc(item.tag)}</span>
+        </button>
+    `).join('');
+
+    box.querySelectorAll('.cmd-item').forEach((btn, idx) => {
+        btn.addEventListener('click', () => {
+            setModalOpen(document.getElementById('cmd-modal'), false);
+            cmdCurrentItems[idx].action();
+        });
+    });
+}
+
+// ==================== Elastic Rubber-Band Overscroll ====================
+function initElasticOverscroll() {
+    const shell = document.getElementById('elastic-shell');
+    if (!shell) return;
+
+    let offset = 0;
+    let resetTimer = null;
+    let touchStartY = 0;
+    let isTouchingEdge = false;
+
+    const applyStretch = (val) => {
+        const clamped = Math.tanh(val / 200) * 54;
+        shell.classList.remove('spring-back');
+        shell.style.transform = `translate3d(0, ${clamped.toFixed(2)}px, 0)`;
+    };
+
+    const release = () => {
+        offset = 0;
+        shell.classList.add('spring-back');
+        shell.style.transform = 'translate3d(0, 0, 0)';
+    };
+
+    window.addEventListener('wheel', (e) => {
+        if (document.querySelector('.modal-backdrop.open')) return;
+
+        const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        const atTop = window.scrollY <= 1 && e.deltaY < 0;
+        const atBottom = maxScroll > 20 && window.scrollY >= maxScroll - 2 && e.deltaY > 0;
+
+        if (atTop || atBottom) {
+            offset += -e.deltaY * 0.35;
+            applyStretch(offset);
+            clearTimeout(resetTimer);
+            resetTimer = setTimeout(release, 120);
+        } else if (offset !== 0) {
+            offset = 0;
+            shell.classList.remove('spring-back');
+            shell.style.transform = '';
+        }
+    }, { passive: true });
+
+    window.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) return;
+        touchStartY = e.touches[0].clientY;
+        isTouchingEdge = false;
+    }, { passive: true });
+
+    window.addEventListener('touchmove', (e) => {
+        if (e.touches.length !== 1 || document.querySelector('.modal-backdrop.open')) return;
+        const dy = e.touches[0].clientY - touchStartY;
+        const atTop = window.scrollY <= 0 && dy > 0;
+        const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        const atBottom = window.scrollY >= maxScroll - 1 && dy < 0;
+
+        if (atTop || atBottom) {
+            isTouchingEdge = true;
+            applyStretch(dy * 0.55);
+        }
+    }, { passive: true });
+
+    window.addEventListener('touchend', () => {
+        if (isTouchingEdge) {
+            isTouchingEdge = false;
+            release();
+        }
+    }, { passive: true });
+}
+
+// ==================== Scroll FX, Spotlight Borders & Magnetic Buttons ====================
+function bindSpotlightCards() {
+    document.querySelectorAll('.spotlight-card:not([data-spot-bound])').forEach(card => {
+        card.setAttribute('data-spot-bound', '1');
+        card.addEventListener('pointermove', (e) => {
+            const rect = card.getBoundingClientRect();
+            card.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+            card.style.setProperty('--my', `${e.clientY - rect.top}px`);
+        });
+    });
+}
+
+function initMagneticButtons() {
+    document.querySelectorAll('.magnetic-btn').forEach(btn => {
+        btn.addEventListener('pointermove', (e) => {
+            const rect = btn.getBoundingClientRect();
+            const dx = (e.clientX - (rect.left + rect.width * 0.5)) * 0.14;
+            const dy = (e.clientY - (rect.top + rect.height * 0.5)) * 0.18;
+            btn.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+        });
+        btn.addEventListener('pointerleave', () => {
+            btn.style.transform = '';
+        });
+    });
+}
+
+function initScrollFX() {
+    const progressEl = document.getElementById('scroll-progress');
+    const bttEl = document.getElementById('back-to-top');
+
+    const onScroll = () => {
+        const docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        const pct = Math.min(100, Math.max(0, (window.scrollY / docH) * 100));
+        if (progressEl) progressEl.style.width = `${pct.toFixed(1)}%`;
+        if (bttEl) bttEl.classList.toggle('visible', window.scrollY > 360);
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    bttEl?.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                observer.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.08 });
+
+    document.querySelectorAll('.reveal-section').forEach(sec => observer.observe(sec));
+}
+
+function bindTiltCards() {
+    document.querySelectorAll('.tilt-card:not([data-tilt-bound])').forEach(card => {
+        card.setAttribute('data-tilt-bound', '1');
+        card.addEventListener('pointermove', (e) => {
+            if (e.pointerType !== 'mouse') return;
+            const rect = card.getBoundingClientRect();
+            const x = (e.clientX - rect.left) / rect.width - 0.5;
+            const y = (e.clientY - rect.top) / rect.height - 0.5;
+            card.style.transform = `perspective(900px) rotateX(${(-y * 4).toFixed(2)}deg) rotateY(${(x * 4).toFixed(2)}deg)`;
+        });
+        card.addEventListener('pointerleave', () => {
+            card.style.transform = '';
+        });
+    });
+}
+
+function initCursorRing() {
+    const ring = document.getElementById('cursor-ring');
+    if (!ring || !window.matchMedia('(hover: hover)').matches) return;
+
+    let rx = -100, ry = -100, tx = -100, ty = -100;
+    let visible = false;
+
+    window.addEventListener('pointermove', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        tx = e.clientX;
+        ty = e.clientY;
+        if (!visible) {
+            visible = true;
+            ring.classList.add('active');
+        }
+        const overInteractive = Boolean(e.target.closest('a, button, .app-card, .media-thumb, #logo-stage, input, select'));
+        ring.classList.toggle('hovering', overInteractive);
+    }, { passive: true });
+
+    window.addEventListener('pointerleave', () => {
+        visible = false;
+        ring.classList.remove('active');
+    });
+
+    const tick = () => {
+        rx += (tx - rx) * 0.22;
+        ry += (ty - ry) * 0.22;
+        const half = ring.classList.contains('hovering') ? 18 : 12;
+        ring.style.transform = `translate3d(${(rx - half).toFixed(1)}px, ${(ry - half).toFixed(1)}px, 0)`;
+        requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+}
+
+function initAmbientDots() {
+    const canvas = document.getElementById('ambient-dots');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    let w = 0, h = 0;
+    let mx = -9999, my = -9999;
+
+    const resize = () => {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+    };
+    resize();
+    window.addEventListener('resize', resize, { passive: true });
+    window.addEventListener('pointermove', (e) => { mx = e.clientX; my = e.clientY; }, { passive: true });
+
+    const spacing = 36;
+    const draw = () => {
+        ctx.clearRect(0, 0, w, h);
+        for (let y = spacing * 0.5; y < h; y += spacing) {
+            for (let x = spacing * 0.5; x < w; x += spacing) {
+                const d = Math.hypot(x - mx, y - my);
+                const boost = d < 140 ? (1 - d / 140) * 0.28 : 0;
+                ctx.fillStyle = `rgba(255, 255, 255, ${(0.045 + boost).toFixed(3)})`;
+                ctx.fillRect(x - 0.75, y - 0.75, 1.5, 1.5);
+            }
+        }
+        requestAnimationFrame(draw);
+    };
+    requestAnimationFrame(draw);
+}
+
+function initTextScramble() {
+    const el = document.getElementById('hero-kicker-text');
+    if (!el) return;
+    const final = el.textContent;
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    let frame = 0;
+    const iv = setInterval(() => {
+        el.textContent = final.split('').map((ch, idx) => {
+            if (ch === ' ') return ' ';
+            if (idx < frame) return final[idx];
+            return chars[Math.floor(Math.random() * chars.length)];
+        }).join('');
+        frame += 0.65;
+        if (frame >= final.length) {
+            el.textContent = final;
+            clearInterval(iv);
+        }
+    }, 28);
+}
+
+function initHomeScrollspy() {
+    const supportSec = document.getElementById('support');
+    if (!supportSec) return;
+    const observer = new IntersectionObserver((entries) => {
+        if (S.currentView !== 'home') return;
+        const inSupport = entries[0]?.isIntersecting;
+        document.querySelectorAll('[data-view-link]').forEach(link => {
+            const target = link.dataset.viewLink;
+            link.classList.toggle('active', inSupport ? target === 'support' : target === 'home');
+        });
+        updateNavIndicator();
+    }, { threshold: 0.35 });
+    observer.observe(supportSec);
+}
+
+// ==================== Secret Easter Egg Sound (#9 - Custom Mechanical/Kalimba Synth) ====================
+function playSecretSound() {
+    try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+
+        // 1. Crisp mechanical keycap transient (short bandpassed noise burst)
+        const bufSize = Math.floor(ctx.sampleRate * 0.018);
+        const noiseBuf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+        const ch = noiseBuf.getChannelData(0);
+        for (let i = 0; i < bufSize; i++) {
+            ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufSize * 0.25));
+        }
+        const noise = ctx.createBufferSource();
+        noise.buffer = noiseBuf;
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(2400, now);
+        bp.Q.setValueAtTime(3.2, now);
+        const nGain = ctx.createGain();
+        nGain.gain.setValueAtTime(0.18, now);
+        noise.connect(bp).connect(nGain).connect(ctx.destination);
+        noise.start(now);
+
+        // 2. Warm analog wooden/kalimba harmonic pluck (triangle + subtle detuned fifth)
+        const notes = [293.66, 440.0]; // D4 + A4
+        notes.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const lpf = ctx.createBiquadFilter();
+            const g = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.045);
+            lpf.type = 'lowpass';
+            lpf.frequency.setValueAtTime(1600, now + idx * 0.045);
+            lpf.frequency.exponentialRampToValueAtTime(380, now + idx * 0.045 + 0.26);
+            g.gain.setValueAtTime(0.001, now + idx * 0.045);
+            g.gain.linearRampToValueAtTime(0.11, now + idx * 0.045 + 0.008);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.045 + 0.28);
+            osc.connect(lpf).connect(g).connect(ctx.destination);
+            osc.start(now + idx * 0.045);
+            osc.stop(now + idx * 0.045 + 0.3);
+        });
+    } catch {}
+}
+
+// ==================== Tactile Ink Ripple (#5) ====================
+function initInkRipple() {
+    document.addEventListener('pointerdown', (e) => {
+        const target = e.target.closest('.btn, .app-card, .link-card, .filter-pill');
+        if (!target || target.disabled) return;
+        const rect = target.getBoundingClientRect();
+        const size = Math.max(rect.width, rect.height);
+        const ripple = document.createElement('span');
+        ripple.className = 'ink-ripple';
+        ripple.style.width = `${size}px`;
+        ripple.style.height = `${size}px`;
+        ripple.style.left = `${e.clientX - rect.left - size * 0.5}px`;
+        ripple.style.top = `${e.clientY - rect.top - size * 0.5}px`;
+        target.appendChild(ripple);
+        setTimeout(() => ripple.remove(), 580);
+    });
+}
+
+// ==================== Auto-Detect OS for IEB Store (#8) ====================
+function detectUserOS() {
+    const ua = (navigator.userAgent || '').toLowerCase();
+    const isMobileOS = /android|iphone|ipad|ipod/.test(ua);
+    S.storePlatform = isMobileOS ? 'mobile' : 'pc';
+    document.querySelectorAll('.platform-tab').forEach(t => {
+        const match = t.dataset.storePlatform === S.storePlatform;
+        t.classList.toggle('active', match);
+        t.setAttribute('aria-selected', match ? 'true' : 'false');
+    });
+    const badge = document.getElementById('store-os-badge');
+    if (badge) {
+        badge.textContent = isMobileOS ? 'AUTO · MOBILE' : 'AUTO · PC';
+        badge.style.display = 'inline-block';
+    }
+    updateStoreHeroButton();
+}
+
+// ==================== In-Place Morphing Navbar Search ====================
+function openNavSearchMorph() {
+    const wrap = document.getElementById('nav-search-morph');
+    const inp = document.getElementById('nav-search-input');
+    if (!wrap || !inp) return;
+    wrap.classList.add('expanded');
+    renderNavSearchResults(inp.value);
+    setTimeout(() => inp.focus(), 40);
+}
+
+function closeNavSearchMorph() {
+    const wrap = document.getElementById('nav-search-morph');
+    const res = document.getElementById('nav-search-results');
+    if (wrap) wrap.classList.remove('expanded');
+    if (res) res.classList.remove('open');
+}
+
+function renderNavSearchResults(query) {
+    const box = document.getElementById('nav-search-results');
+    if (!box) return;
+    const q = (query || '').trim().toLowerCase();
+
+    const items = S.apps.map(a => ({
+        title: a.name,
+        tag: `APP · v${a.version}`,
+        action: () => openAppDetail(a.id)
+    }));
+    items.push(
+        { title: 'Home', tag: 'PAGE', action: () => { history.pushState(null, '', '#home'); switchView('home'); } },
+        { title: 'Explore Apps', tag: 'PAGE', action: () => { history.pushState(null, '', '#explore'); switchView('explore'); } },
+        { title: 'Support Us', tag: 'PAGE', action: () => { history.pushState(null, '', '#support'); switchView('home', 'support'); } }
+    );
+
+    const list = q ? items.filter(i => i.title.toLowerCase().includes(q) || i.tag.toLowerCase().includes(q)) : items.slice(0, 5);
+    if (!list.length) {
+        box.innerHTML = `<div style="padding:10px;text-align:center;color:var(--text-muted);font-size:0.8rem">No matches</div>`;
+    } else {
+        box.innerHTML = list.map((item, idx) => `
+            <button type="button" class="sugg-item" data-ns-idx="${idx}">
+                <span>${esc(item.title)}</span>
+                <span class="mono" style="font-size:0.68rem;color:var(--text-muted)">${esc(item.tag)}</span>
+            </button>
+        `).join('');
+        box.querySelectorAll('[data-ns-idx]').forEach((btn, i) => {
+            btn.addEventListener('click', () => {
+                closeNavSearchMorph();
+                list[i].action();
+            });
+        });
+    }
+    box.classList.add('open');
+}
+
+function initNavSearchMorph() {
+    const btn = document.getElementById('open-cmd-btn');
+    const closeBtn = document.getElementById('nav-search-close');
+    const inp = document.getElementById('nav-search-input');
+
+    btn?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openNavSearchMorph();
+    });
+    closeBtn?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        closeNavSearchMorph();
+    });
+    inp?.addEventListener('input', (e) => renderNavSearchResults(e.target.value));
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest('#nav-search-morph')) closeNavSearchMorph();
+    });
+}
+
+// ==================== Draggable Cards with Spring Snap-Back ====================
+function initDraggableCards() {
+    document.querySelectorAll('.studio-banner, .studio-mark-panel, .pillar-card, .store-showcase').forEach(card => {
+        if (card.dataset.dragBound) return;
+        card.dataset.dragBound = '1';
+        card.classList.add('draggable-card');
+
+        let dragging = false;
+        let moved = false;
+        let sx = 0, sy = 0;
+
+        card.addEventListener('pointerdown', (e) => {
+            if (e.target.closest('button, a, input, select, textarea, #logo-stage, .mode-dot')) return;
+            dragging = true;
+            moved = false;
+            sx = e.clientX;
+            sy = e.clientY;
+            card.classList.remove('spring-card');
+            card.classList.add('dragging-card');
+        });
+
+        window.addEventListener('pointermove', (e) => {
+            if (!dragging) return;
+            const dx = e.clientX - sx;
+            const dy = e.clientY - sy;
+            if (Math.hypot(dx, dy) > 4) moved = true;
+            const cx = Math.tanh(dx / 180) * 44;
+            const cy = Math.tanh(dy / 180) * 34;
+            const rot = cx * 0.06;
+            card.style.transform = `translate3d(${cx.toFixed(1)}px, ${cy.toFixed(1)}px, 0) rotate(${rot.toFixed(2)}deg)`;
+        });
+
+        const endDrag = () => {
+            if (!dragging) return;
+            dragging = false;
+            card.classList.remove('dragging-card');
+            card.classList.add('spring-card');
+            card.style.transform = 'translate3d(0, 0, 0) rotate(0deg)';
+            if (moved) {
+                setTimeout(() => card.classList.remove('spring-card'), 560);
+            }
+        };
+        window.addEventListener('pointerup', endDrag);
+        window.addEventListener('pointercancel', endDrag);
+    });
+}
+
+// ==================== Secret Studio Terminal (Typed "ieb", help lists commands) ====================
+function initSecretTerminal() {
+    let buffer = '';
+    const modal = document.getElementById('terminal-modal');
+    const out = document.getElementById('terminal-output');
+    const inp = document.getElementById('terminal-input');
+    if (!modal || !out || !inp) return;
+
+    const printLine = (txt) => {
+        out.textContent += (out.textContent ? '\n' : '') + txt;
+        out.scrollTop = out.scrollHeight;
+    };
+
+    const openTerminal = () => {
+        out.textContent = "IEB Studio Shell initialized.\nType 'help' to list commands.";
+        inp.value = '';
+        setModalOpen(modal, true);
+        playSecretSound();
+        setTimeout(() => inp.focus(), 50);
+    };
+
+    document.addEventListener('keydown', (e) => {
+        const tag = (e.target?.tagName || '').toLowerCase();
+        if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+        if (e.key.length === 1) {
+            buffer = (buffer + e.key.toLowerCase()).slice(-3);
+            if (buffer === 'ieb') {
+                buffer = '';
+                openTerminal();
+            }
+        }
+    });
+
+    inp.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter') return;
+        const raw = inp.value.trim();
+        inp.value = '';
+        if (!raw) return;
+        printLine(`ieb> ${raw}`);
+        const [cmd, ...args] = raw.toLowerCase().split(/\s+/);
+
+        if (cmd === 'help') {
+            printLine('Available commands:\n  help          List all commands\n  apps          List published apps\n  open <slug>   Open app detail page\n  mode <name>   Switch logo mode (normal, liquid-glass, sketch, blueprint, ascii, mosaic)\n  store         Jump to IEB Store\n  github        Open github.com/iebgames\n  whoami        Show signed-in user\n  clear         Clear terminal\n  exit          Close terminal');
+        } else if (cmd === 'apps') {
+            if (!S.apps.length) printLine('No apps loaded.');
+            else S.apps.forEach(a => printLine(`  - ${a.name} (${a.slug}) v${a.version}`));
+        } else if (cmd === 'open') {
+            const target = S.apps.find(a => a.slug === args[0] || a.name.toLowerCase() === args.join(' '));
+            if (target) {
+                setModalOpen(modal, false);
+                openAppDetail(target.id);
+            } else {
+                printLine(`App not found: ${args.join(' ') || '(missing slug)'}`);
+            }
+        } else if (cmd === 'mode') {
+            const modes = ['normal', 'liquid-glass', 'sketch', 'blueprint', 'ascii', 'mosaic'];
+            const idx = modes.indexOf(args[0]);
+            if (idx >= 0) {
+                window.iebLogoFx?.setMode(idx);
+                printLine(`Logo mode -> ${modes[idx]}`);
+            } else {
+                printLine(`Modes: ${modes.join(', ')}`);
+            }
+        } else if (cmd === 'store') {
+            setModalOpen(modal, false);
+            history.pushState(null, '', '#explore');
+            switchView('explore', 'store');
+        } else if (cmd === 'github') {
+            window.open('https://github.com/iebgames', '_blank', 'noopener,noreferrer');
+            printLine('Opening github.com/iebgames...');
+        } else if (cmd === 'whoami') {
+            printLine(S.user ? `${S.profile?.username || S.user.email} (${S.user.email})` : 'guest (not signed in)');
+        } else if (cmd === 'clear') {
+            out.textContent = '';
+        } else if (cmd === 'exit') {
+            setModalOpen(modal, false);
+        } else {
+            printLine(`Unknown command: ${cmd}. Type 'help'.`);
+        }
+    });
+}
+
+// ==================== Ghost Cursors (Slow, Varied 3-Style Mouse Choreography) ====================
+const ghostObserved = new WeakSet();
+
+function createGhostCursorEl() {
+    const el = document.createElement('div');
+    el.className = 'ghost-cursor';
+    el.innerHTML = `
+        <span class="ghost-cursor-ring"></span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="#ffffff" stroke="#050505" stroke-width="1.6">
+            <path d="M4 3l15 8-6.5 2-3.5 6.5z"/>
+        </svg>
+    `;
+    document.body.appendChild(el);
+    return el;
+}
+
+function createGhostMarqueeEl() {
+    const el = document.createElement('div');
+    el.className = 'ghost-marquee';
+    document.body.appendChild(el);
+    return el;
+}
+
+function animateGhostDragGroup(cards) {
+    if (!cards.length) return;
+    const modes = ['drag-outside', 'draw-marquee', 'drop-place'];
+
+    const items = cards.map((card, i) => {
+        const mode = modes[i % modes.length];
+        card.classList.remove('ghost-pending');
+        card.style.opacity = '0';
+
+        const cursor = i < 3 ? createGhostCursorEl() : null;
+        if (cursor) cursor.style.opacity = '0';
+
+        let marquee = null;
+        if (mode === 'drag-outside') {
+            card.style.transform = 'translate3d(-220px, 48px, 0) rotate(-3.5deg)';
+            if (cursor) cursor.classList.add('grabbing');
+        } else if (mode === 'draw-marquee') {
+            card.style.transform = 'scale(0.95)';
+            if (cursor) {
+                marquee = createGhostMarqueeEl();
+                marquee.style.opacity = '0';
+            }
+        } else {
+            card.style.transform = 'translate3d(48px, -85px, 0) scale(0.93) rotate(2deg)';
+            if (cursor) cursor.classList.add('grabbing');
+        }
+
+        return { card, mode, cursor, marquee, delay: i * 260, duration: 1250 };
+    });
+
+    const start = performance.now();
+
+    const step = (now) => {
+        let allDone = true;
+        for (const item of items) {
+            const elapsed = now - start - item.delay;
+            if (elapsed < 0) {
+                allDone = false;
+                continue;
+            }
+            const t = Math.min(1, elapsed / item.duration);
+            const ease = 1 - Math.pow(1 - t, 3);
+            const rect = item.card.getBoundingClientRect();
+
+            if (item.mode === 'drag-outside') {
+                const cx = -220 * (1 - ease);
+                const cy = 48 * (1 - ease);
+                const rot = -3.5 * (1 - ease);
+                item.card.style.opacity = String(Math.min(1, ease * 1.4));
+                item.card.style.transform = `translate3d(${cx.toFixed(1)}px, ${cy.toFixed(1)}px, 0) rotate(${rot.toFixed(2)}deg)`;
+
+                if (item.cursor) {
+                    const px = rect.left + rect.width * 0.5;
+                    const py = rect.top + rect.height * 0.45;
+                    if (t < 0.9) {
+                        item.cursor.style.opacity = String(Math.min(1, ease * 2.5));
+                        item.cursor.style.transform = `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, 0)`;
+                    } else {
+                        item.cursor.classList.remove('grabbing');
+                        item.cursor.style.opacity = '0';
+                        item.cursor.style.transform = `translate3d(${(px + 18).toFixed(1)}px, ${(py - 16).toFixed(1)}px, 0)`;
+                    }
+                }
+            } else if (item.mode === 'draw-marquee') {
+                // Draw selection rectangle from top-left to bottom-right, then reveal card inside
+                if (item.marquee) {
+                    const drawT = Math.min(1, t / 0.72);
+                    const drawEase = 1 - Math.pow(1 - drawT, 2.4);
+                    // Calculate resting rect by neutralizing current scale(0.95..1)
+                    const w = rect.width / (0.95 + 0.05 * ease);
+                    const h = rect.height / (0.95 + 0.05 * ease);
+                    const left = rect.left - (w - rect.width) * 0.5;
+                    const top = rect.top - (h - rect.height) * 0.5;
+                    const curW = Math.max(8, w * drawEase);
+                    const curH = Math.max(8, h * drawEase);
+
+                    item.marquee.style.left = `${left.toFixed(1)}px`;
+                    item.marquee.style.top = `${top.toFixed(1)}px`;
+                    item.marquee.style.width = `${curW.toFixed(1)}px`;
+                    item.marquee.style.height = `${curH.toFixed(1)}px`;
+                    item.marquee.style.opacity = t < 0.85 ? '1' : '0';
+
+                    if (item.cursor) {
+                        const px = left + curW;
+                        const py = top + curH;
+                        if (t < 0.82) {
+                            item.cursor.classList.add('grabbing');
+                            item.cursor.style.opacity = '1';
+                            item.cursor.style.transform = `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, 0)`;
+                        } else {
+                            item.cursor.classList.remove('grabbing');
+                            item.cursor.style.opacity = '0';
+                            item.cursor.style.transform = `translate3d(${(px + 14).toFixed(1)}px, ${(py + 10).toFixed(1)}px, 0)`;
+                        }
+                    }
+                }
+                const revealT = Math.max(0, (t - 0.35) / 0.65);
+                const revealEase = 1 - Math.pow(1 - revealT, 3);
+                item.card.style.opacity = String(revealEase);
+                item.card.style.transform = `scale(${(0.95 + 0.05 * revealEase).toFixed(4)})`;
+            } else {
+                // drop-place from above
+                const cx = 48 * (1 - ease);
+                const cy = -85 * (1 - ease);
+                const sc = 0.93 + 0.07 * ease;
+                const rot = 2 * (1 - ease);
+                item.card.style.opacity = String(Math.min(1, ease * 1.4));
+                item.card.style.transform = `translate3d(${cx.toFixed(1)}px, ${cy.toFixed(1)}px, 0) scale(${sc.toFixed(4)}) rotate(${rot.toFixed(2)}deg)`;
+
+                if (item.cursor) {
+                    const px = rect.left + rect.width * 0.6;
+                    const py = rect.top + 28;
+                    if (t < 0.9) {
+                        item.cursor.style.opacity = String(Math.min(1, ease * 2.5));
+                        item.cursor.style.transform = `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, 0)`;
+                    } else {
+                        item.cursor.classList.remove('grabbing');
+                        item.cursor.style.opacity = '0';
+                        item.cursor.style.transform = `translate3d(${(px + 12).toFixed(1)}px, ${(py - 14).toFixed(1)}px, 0)`;
+                    }
+                }
+            }
+
+            if (t < 1) allDone = false;
+        }
+
+        if (!allDone) {
+            requestAnimationFrame(step);
+        } else {
+            items.forEach(item => {
+                item.card.style.opacity = '';
+                item.card.style.transform = '';
+                if (item.cursor) setTimeout(() => item.cursor.remove(), 350);
+                if (item.marquee) setTimeout(() => item.marquee.remove(), 350);
+            });
+        }
+    };
+    requestAnimationFrame(step);
+}
+
+function observeGhostGroup(container, selector) {
+    if (!container || ghostObserved.has(container)) return;
+    const cards = Array.from(container.querySelectorAll(selector));
+    if (!cards.length) return;
+    ghostObserved.add(container);
+
+    // If user already scrolled past this section, show immediately without replaying
+    const rect = container.getBoundingClientRect();
+    if (rect.bottom < 0) return;
+
+    cards.forEach(c => {
+        c.classList.remove('app-card-stagger');
+        c.classList.add('ghost-pending');
+    });
+
+    const obs = new IntersectionObserver((entries) => {
+        if (entries[0]?.isIntersecting) {
+            obs.disconnect();
+            animateGhostDragGroup(cards);
+        }
+    }, { threshold: 0.2 });
+    obs.observe(container);
+}
+
+function initGhostCursorReveal() {
+    observeGhostGroup(document.querySelector('.pillars-grid'), '.pillar-card');
 }
 
 (async function init() {
     bindGlobalEvents();
-    updateStoreHeroButton();
+    updateNavIndicator();
+    initHomeScrollspy();
+    bindSpotlightCards();
+    bindTiltCards();
+    initDraggableCards();
+    initGhostCursorReveal();
+    initSecretTerminal();
+    initMagneticButtons();
+    initElasticOverscroll();
+    initScrollFX();
+    initCursorRing();
+    initAmbientDots();
+    initTextScramble();
+    initInkRipple();
+    detectUserOS();
     await checkSession();
     await loadApps();
 })();
