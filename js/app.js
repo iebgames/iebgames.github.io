@@ -336,7 +336,10 @@ function openAuthModal(mode = 'login') {
             <div class="auth-switch">Don't have an account?<button type="button" id="switch-to-register">Create one</button></div>
         `;
         box.querySelector('#login-form').addEventListener('submit', handleLogin);
-        box.querySelector('#switch-to-register').addEventListener('click', () => openAuthModal('register'));
+        box.querySelector('#switch-to-register').addEventListener('click', (e) => {
+            e.stopPropagation();
+            openAuthModal('register');
+        });
     } else if (mode === 'register') {
         box.innerHTML = `
             <button class="modal-close" id="close-auth-modal" aria-label="Close">${IC.close}</button>
@@ -360,7 +363,10 @@ function openAuthModal(mode = 'login') {
             <div class="auth-switch">Already have an account?<button type="button" id="switch-to-login">Sign In</button></div>
         `;
         box.querySelector('#register-form').addEventListener('submit', handleRegister);
-        box.querySelector('#switch-to-login').addEventListener('click', () => openAuthModal('login'));
+        box.querySelector('#switch-to-login').addEventListener('click', (e) => {
+            e.stopPropagation();
+            openAuthModal('login');
+        });
     } else if (mode === 'verify') {
         box.innerHTML = `
             <button class="modal-close" id="close-auth-modal" aria-label="Close">${IC.close}</button>
@@ -392,11 +398,21 @@ function openAuthModal(mode = 'login') {
             });
         });
         box.querySelector('#verify-form').addEventListener('submit', handleVerify);
-        box.querySelector('#switch-to-login').addEventListener('click', () => openAuthModal('login'));
+        box.querySelector('#switch-to-login').addEventListener('click', (e) => {
+            e.stopPropagation();
+            openAuthModal('login');
+        });
     }
 
-    box.querySelector('#close-auth-modal').addEventListener('click', closeAuthModal);
+    box.querySelector('#close-auth-modal').addEventListener('click', (e) => {
+        e.stopPropagation();
+        closeAuthModal();
+    });
     if (inline) {
+        if (!inline.dataset.stopProp) {
+            inline.dataset.stopProp = '1';
+            inline.addEventListener('click', (e) => e.stopPropagation());
+        }
         inline.classList.add('open');
         inline.setAttribute('aria-hidden', 'false');
     } else {
